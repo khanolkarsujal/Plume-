@@ -1,0 +1,58 @@
+:root {
+  /* Core surfaces */
+  --bg-base: #F5F7F8;
+  --bg-card: #FFFFFF;
+  --bg-soft: #EAEFF1;
+  --bg-soft-hover: #DDE4E8;
+  --bg-pressed: #D3DCE1;
+
+  /* Ink and borders */
+  --ink: #12232E;
+  --ink-hover: #1F3A49;
+  --text-muted: #4A5B67;
+  --border-default: #D5DDE2;
+  --border-strong: #6B7C88;
+
+  /* Accent and focus */
+  --accent: #0A6670;
+  --accent-hover: #07525A;
+  --accent-tint: #DDEEF0;
+  --text-on-accent-tint: #06454C;
+  --focus-ring: #0A6670;
+
+  /* Semantic states */
+  --state-error: #B42318;
+  --state-error-bg: #FDE8E8;
+  --state-error-text: #9B1C1C;
+  --state-warn-bg: #FFF4DC;
+  --state-warn-text: #6B3300;
+  --state-warn-border: #B7791F;
+  --state-info-bg: #E6EEF8;
+  --state-info-text: #1F3F66;
+  --state-info-border: #9DB6D6;
+
+  /* Stage colors */
+  --stage-indication: #44638A;
+  --stage-indication-tint: #E6EDF5;
+  --stage-confirmation: #A44A00;
+  --stage-confirmation-tint: #FBEBDD;
+  --stage-repair: #7A3E9D;
+  --stage-repair-tint: #F1E6F6;
+  --stage-validation: #1B7A3E;
+  --stage-validation-tint: #E2F2E8;
+
+  /* Typography */
+  --font-sans: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 9999px;
+
+  /* Provenance */
+  --hatch-bg: #E1E7EA;
+  --model-bg: var(--bg-soft);
+}

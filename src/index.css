@@ -1,0 +1,68 @@
+@import './ui/styles/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background-color: var(--bg-base);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.simulated-hatch {
+  background-color: var(--hatch-bg);
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(18, 35, 46, 0.08) 0px,
+    rgba(18, 35, 46, 0.08) 1px,
+    transparent 1px,
+    transparent 7px
+  );
+}
+
+.model-estimate-surface {
+  background-color: var(--bg-soft);
+  border: 1.5px dashed var(--border-strong);
+}
+
+.not-provided-text {
+  color: var(--text-muted);
+  font-style: italic;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background-color: #ffffff;
+  }
+}
