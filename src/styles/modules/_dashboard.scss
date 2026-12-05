@@ -1,0 +1,33 @@
+.dashboard {
+    @include flex(column, flex-start, flex-start);
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    position: absolute;
+
+    @each $bp, $value in $dashboard-padding {
+        @include breakpoint($bp) {
+            padding: $value;
+        }
+    }
+
+    @include breakpoint(desktop) {
+        gap: vw(10);
+    }
+
+    header {
+        z-index: 1;
+    }
+
+    &__inner {
+        @include flex(column, flex-start, flex-start);
+        width: 100%;
+        flex: 1;
+        min-height: 0;
+        position: relative;
+
+        @include breakpoint(desktop) {
+            gap: vw($size-dashboard-gap);
+        }
+    }
+}

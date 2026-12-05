@@ -1,0 +1,29 @@
+@import 'mixins';
+@import 'variables/sizes';
+
+.page {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+    background-color: #f6f7f9;
+
+    @each $bp, $value in $dashboard-padding {
+        @include breakpoint($bp) {
+            padding: $value;
+        }
+    }
+
+    @include breakpoint(desktop) {
+        gap: vw(10);
+    }
+}
+
+.content {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    background-color: var(--color-bg);
+    border-radius: var(--border-radius);
+    border: 1px solid rgba(11, 11, 11, 0.06);
+}
