@@ -1,7 +1,9 @@
 .scrollHost {
+  box-sizing: border-box;
   height: auto;
   min-height: 100%;
   overflow-y: visible;
+  padding: 24px;
 }
 
 .container {
@@ -111,24 +113,34 @@
 
 .btnPrimary {
   appearance: none;
-  border: 1px solid #1d4ed8;
-  background: #1d4ed8;
+  border: 1px solid #2563eb;
+  background: #2563eb;
   color: #ffffff;
-  padding: 8px 14px;
-  border-radius: 4px;
-  font-size: 13px;
-  font-weight: 600;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.15s ease;
+  transition: background-color 150ms ease;
 
   &:hover:not(:disabled) {
-    background: #1e40af;
+    background: #1d4ed8;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 2px;
   }
 
   &:disabled {
     opacity: 0.55;
     cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 
@@ -535,4 +547,50 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+@media (max-width: 900px) {
+  .scrollHost {
+    padding: 16px;
+  }
+
+  .container {
+    gap: 16px;
+  }
+
+  .sourceCardsGrid,
+  .evidenceGrid,
+  .instrumentGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .scrollHost {
+    padding: 12px;
+  }
+
+  .section {
+    padding: 14px;
+  }
+
+  .summaryGrid,
+  .sourceMetaRow,
+  .evidenceGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .btnPrimary,
+  .btnSecondary {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btnPrimary,
+  .btnSecondary,
+  .link,
+  .filterTab {
+    transition: none;
+  }
 }

@@ -19,17 +19,21 @@ export const RepairDashboard = () => {
 
     return (
         <div className={styles.container}>
-            <ConfirmedIndicationSummary record={record} />
-            <ImpactEstimatePanel record={record} />
-            <AiGuidancePanel record={record} />
-            <RepairPlanningForm
-                initialValue={record.repair}
-                onSave={(repair) => {
-                    saveRepair(repair);
-                    void syncToServer();
-                }}
-            />
-            <ValidationHandoffPanel record={record} />
+            <div className={styles.mainColumn}>
+                <ConfirmedIndicationSummary record={record} />
+                <RepairPlanningForm
+                    initialValue={record.repair}
+                    onSave={(repair) => {
+                        saveRepair(repair);
+                        void syncToServer();
+                    }}
+                />
+            </div>
+            <aside className={styles.sideColumn} aria-label='Repair status and estimates'>
+                <ValidationHandoffPanel record={record} />
+                <ImpactEstimatePanel record={record} />
+                <AiGuidancePanel record={record} />
+            </aside>
         </div>
     );
 };

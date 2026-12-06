@@ -68,20 +68,24 @@ export const ValidationDashboard = () => {
 
     return (
         <div className={styles.container}>
-            <BeforeAfterEvidence record={record} ground={evaluation.ground} />
-            <SatelliteFollowUpStatus
-                observations={satelliteFollowUp}
-                cutoffDateUtc={evaluation.cutoffDateUtc}
-            />
-            <ReviewerSignOffForm
-                record={record}
-                evaluation={evaluation}
-                satelliteFollowUp={satelliteFollowUp}
-                onSave={(validation) => {
-                    saveValidation(validation);
-                    void syncToServer();
-                }}
-            />
+            <div className={styles.mainColumn}>
+                <BeforeAfterEvidence record={record} ground={evaluation.ground} />
+                <SatelliteFollowUpStatus
+                    observations={satelliteFollowUp}
+                    cutoffDateUtc={evaluation.cutoffDateUtc}
+                />
+            </div>
+            <aside className={styles.sideColumn} aria-label='Validation verdict and sign-off'>
+                <ReviewerSignOffForm
+                    record={record}
+                    evaluation={evaluation}
+                    satelliteFollowUp={satelliteFollowUp}
+                    onSave={(validation) => {
+                        saveValidation(validation);
+                        void syncToServer();
+                    }}
+                />
+            </aside>
         </div>
     );
 };
