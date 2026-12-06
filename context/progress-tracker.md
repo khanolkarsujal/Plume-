@@ -26,7 +26,11 @@ This section supersedes the planning-only status below and records the implement
 - A server-side geocoding proxy avoids browser CORS calls to Photon.
 - The stage workflow has a compact responsive UI and one vertical scroll container.
 - `/validation` uses the modular lifecycle implementation based on `LifecycleRecord`.
-- `npm run lint` and `npm run build` pass.
+- Obsolete V2 Validation and legacy Repair/Validation stores removed or excluded from active use.
+- Workflow route metadata centralized in `src/lifecycle/workflow.ts`.
+- Lifecycle and investigation responses validate with Zod schemas before use.
+- Invented confirmation location removed; location now shows `Not provided` until source data provides it.
+- `npm run lint` and `npm run build` pass after complexity cleanup.
 
 ### Known Incomplete Work
 

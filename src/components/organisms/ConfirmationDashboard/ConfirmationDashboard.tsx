@@ -23,6 +23,7 @@ import type {
   SatelliteEvidenceRecord,
 } from "@/lifecycle";
 import { useLifecycleStore } from "@/store/useLifecycleStore/useLifecycleStore";
+import { InvestigationRunSchema } from "@/types/apiSchemas";
 import styles from "./ConfirmationDashboard.module.scss";
 
 const ComparisonMap = dynamic(
@@ -193,7 +194,7 @@ export const ConfirmationDashboard = () => {
               : null,
           sector: target.sector || data.source?.sector || "1B2",
           gas: target.gas || data.source?.gas || "CH4",
-          locationLabel: "Surat, Gujarat, India",
+          locationLabel: "Not provided",
           plumePng: target.plume_png ?? null,
           plumeBounds: target.plume_bounds ?? null,
           originalSourceLabel: "Carbon Mapper Open Data Catalog",
@@ -251,7 +252,13 @@ export const ConfirmationDashboard = () => {
               `Investigation endpoint returned HTTP ${res.status}`,
           );
         }
-        const payload = (await res.json()) as InvestigationRunResponse;
+        const parsed = InvestigationRunSchema.safeParse(await res.json());
+        if (!parsed.success) {
+          throw new Error(
+            "The investigation response was incomplete or invalid.",
+          );
+        }
+        const payload = parsed.data as unknown as InvestigationRunResponse;
         setInvestigationResult(payload);
       } catch (err) {
         setRunError(

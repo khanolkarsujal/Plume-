@@ -1,14 +1,15 @@
-import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { LifecycleRecordSchema } from "@/types/apiSchemas";
 import type {
   ConfirmationRecord,
   IndicationRecord,
   LifecycleRecord,
   RepairRecord,
   ValidationRecord,
-} from '@/lifecycle';
+} from "@/lifecycle";
 
-export type PersistenceMode = 'server_backed' | 'temporary_draft_storage';
+export type PersistenceMode = "server_backed" | "temporary_draft_storage";
 
 interface LifecycleState {
   record: LifecycleRecord | null;
@@ -25,7 +26,7 @@ interface LifecycleState {
   clearDraft: () => void;
 }
 
-const DRAFT_STORAGE_KEY = 'plume-lifecycle-temporary-draft-v1';
+const DRAFT_STORAGE_KEY = "plume-lifecycle-temporary-draft-v1";
 
 function createNowUtc(): string {
   return new Date().toISOString();
@@ -35,7 +36,7 @@ export const useLifecycleStore = create<LifecycleState>()(
   persist(
     (set, get) => ({
       record: null,
-      persistenceMode: 'temporary_draft_storage',
+      persistenceMode: "temporary_draft_storage",
       lastSavedAtUtc: null,
       isSyncing: false,
       syncError: null,
@@ -44,7 +45,7 @@ export const useLifecycleStore = create<LifecycleState>()(
         const now = createNowUtc();
         const nextRecord: LifecycleRecord = {
           id: indication.plumeId,
-          currentStage: 'Indication',
+          currentStage: "Indication",
           indication,
           confirmation: null,
           repair: null,
@@ -54,7 +55,7 @@ export const useLifecycleStore = create<LifecycleState>()(
         };
         set({
           record: nextRecord,
-          persistenceMode: 'temporary_draft_storage',
+          persistenceMode: "temporary_draft_storage",
           lastSavedAtUtc: now,
           syncError: null,
         });
@@ -67,11 +68,11 @@ export const useLifecycleStore = create<LifecycleState>()(
         set({
           record: {
             ...current,
-            currentStage: 'Confirmation',
+            currentStage: "Confirmation",
             confirmation: { ...confirmation, savedAtUtc: now },
             updatedAtUtc: now,
           },
-          persistenceMode: 'temporary_draft_storage',
+          persistenceMode: "temporary_draft_storage",
           lastSavedAtUtc: now,
         });
       },
@@ -83,11 +84,11 @@ export const useLifecycleStore = create<LifecycleState>()(
         set({
           record: {
             ...current,
-            currentStage: 'Repair',
+            currentStage: "Repair",
             repair: { ...repair, savedAtUtc: now },
             updatedAtUtc: now,
           },
-          persistenceMode: 'temporary_draft_storage',
+          persistenceMode: "temporary_draft_storage",
           lastSavedAtUtc: now,
         });
       },
@@ -99,11 +100,11 @@ export const useLifecycleStore = create<LifecycleState>()(
         set({
           record: {
             ...current,
-            currentStage: 'Validation',
+            currentStage: "Validation",
             validation: { ...validation, savedAtUtc: now },
             updatedAtUtc: now,
           },
-          persistenceMode: 'temporary_draft_storage',
+          persistenceMode: "temporary_draft_storage",
           lastSavedAtUtc: now,
         });
       },
@@ -116,18 +117,24 @@ export const useLifecycleStore = create<LifecycleState>()(
           const response = await fetch(
             `/api/lifecycle/${encodeURIComponent(current.id)}`,
             {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
               body: JSON.stringify(current),
-            }
+            },
           );
           if (!response.ok) {
             throw new Error(`Server returned ${response.status}`);
           }
-          const saved = (await response.json()) as LifecycleRecord;
+          const parsed = LifecycleRecordSchema.safeParse(await response.json());
+          if (!parsed.success) {
+            throw new Error(
+              "The lifecycle response was incomplete or invalid.",
+            );
+          }
+          const saved = parsed.data as unknown as LifecycleRecord;
           set({
             record: saved,
-            persistenceMode: 'server_backed',
+            persistenceMode: "server_backed",
             lastSavedAtUtc: saved.updatedAtUtc,
             isSyncing: false,
             syncError: null,
@@ -135,11 +142,11 @@ export const useLifecycleStore = create<LifecycleState>()(
         } catch (error) {
           set({
             isSyncing: false,
-            persistenceMode: 'temporary_draft_storage',
+            persistenceMode: "temporary_draft_storage",
             syncError:
               error instanceof Error
                 ? error.message
-                : 'Failed to sync lifecycle record to server.',
+                : "Failed to sync lifecycle record to server.",
           });
         }
       },
@@ -148,15 +155,21 @@ export const useLifecycleStore = create<LifecycleState>()(
         set({ isSyncing: true, syncError: null });
         try {
           const response = await fetch(
-            `/api/lifecycle/${encodeURIComponent(id)}`
+            `/api/lifecycle/${encodeURIComponent(id)}`,
           );
           if (!response.ok) {
             throw new Error(`Server returned ${response.status}`);
           }
-          const loaded = (await response.json()) as LifecycleRecord;
+          const parsed = LifecycleRecordSchema.safeParse(await response.json());
+          if (!parsed.success) {
+            throw new Error(
+              "The lifecycle response was incomplete or invalid.",
+            );
+          }
+          const loaded = parsed.data as unknown as LifecycleRecord;
           set({
             record: loaded,
-            persistenceMode: 'server_backed',
+            persistenceMode: "server_backed",
             lastSavedAtUtc: loaded.updatedAtUtc,
             isSyncing: false,
             syncError: null,
@@ -167,7 +180,7 @@ export const useLifecycleStore = create<LifecycleState>()(
             syncError:
               error instanceof Error
                 ? error.message
-                : 'Failed to load lifecycle record from server.',
+                : "Failed to load lifecycle record from server.",
           });
         }
       },
@@ -175,7 +188,7 @@ export const useLifecycleStore = create<LifecycleState>()(
       clearDraft: () => {
         set({
           record: null,
-          persistenceMode: 'temporary_draft_storage',
+          persistenceMode: "temporary_draft_storage",
           lastSavedAtUtc: null,
           syncError: null,
         });
@@ -190,6 +203,6 @@ export const useLifecycleStore = create<LifecycleState>()(
         persistenceMode: state.persistenceMode,
         lastSavedAtUtc: state.lastSavedAtUtc,
       }),
-    }
-  )
+    },
+  ),
 );

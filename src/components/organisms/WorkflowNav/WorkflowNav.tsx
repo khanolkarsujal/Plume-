@@ -4,24 +4,12 @@ import { useRouter } from "next/router";
 import {
   getBlockingReason,
   getStageNavStatus,
+  getWorkflowStepByPathname,
   type LifecycleRecord,
-  type LifecycleStage,
+  WORKFLOW_STEPS,
 } from "@/lifecycle";
 import { useLifecycleStore } from "@/store/useLifecycleStore/useLifecycleStore";
 import styles from "./WorkflowNav.module.scss";
-
-export interface WorkflowStep {
-  step: number;
-  label: LifecycleStage;
-  href: string;
-}
-
-const WORKFLOW_STEPS: WorkflowStep[] = [
-  { step: 1, label: "Indication", href: "/" },
-  { step: 2, label: "Confirmation", href: "/confirmation" },
-  { step: 3, label: "Repair", href: "/repair" },
-  { step: 4, label: "Validation", href: "/validation" },
-];
 
 interface WorkflowNavProps {
   record?: LifecycleRecord | null;
@@ -31,8 +19,7 @@ const WorkflowNav = ({ record: propRecord }: WorkflowNavProps) => {
   const { pathname } = useRouter();
   const storeRecord = useLifecycleStore((state) => state.record);
   const record = propRecord !== undefined ? propRecord : storeRecord;
-  const activeStep =
-    WORKFLOW_STEPS.find((s) => s.href === pathname)?.label ?? "Indication";
+  const activeStep = getWorkflowStepByPathname(pathname);
 
   return (
     <nav className={styles.nav} aria-label="Workflow navigation">
