@@ -14,6 +14,10 @@ import {
   getLifecycleRecord,
   saveLifecycleRecord,
 } from "./src/server/lifecycleStore";
+import {
+  AiGuidanceRequestSchema,
+  generateAiGuidance,
+} from "./src/server/aiGuidance";
 
 const dev = process.env.NODE_ENV !== "production";
 const hostname = "0.0.0.0";
@@ -286,6 +290,29 @@ async function startServer() {
         return res.status(400).json({ error: message });
       }
     },
+  );
+
+  server.post(
+    '/api/ai/guidance',
+    express.json({ limit: '64kb' }),
+    async (req: Request, res: Response) => {
+      const parsed = AiGuidanceRequestSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({
+          error: 'Invalid AI guidance request payload',
+          details: parsed.error.flatten(),
+        });
+      }
+
+      try {
+        const guidance = await generateAiGuidance(parsed.data);
+        return res.status(200).json(guidance);
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : 'Failed to generate AI guidance';
+        return res.status(502).json({ error: message });
+      }
+    }
   );
 
   server.use((req: Request, res: Response) => handle(req, res));
