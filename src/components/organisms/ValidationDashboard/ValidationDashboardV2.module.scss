@@ -1,9 +1,7 @@
 .scrollHost {
-  height: 100%;
-  overflow-y: auto;
-  padding: 24px;
-  background: #f8fafc;
-  color: #1e293b;
+  height: auto;
+  min-height: 100%;
+  overflow-y: visible;
 }
 
 .container {

@@ -4,6 +4,15 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import type { SourceStatus, ValidationRecord } from "@/lifecycle";
+import type {
+  FieldInspection,
+  PostRepairRecord,
+  RepairHandoffToValidation,
+} from "@/types/repair.types";
+import type {
+  InvestigationRunResponse,
+  SelectedPlumeContext,
+} from "@/types/investigation.types";
 import { useInvestigationStore } from "@/store/useInvestigationStore/useInvestigationStore";
 import { useLifecycleStore } from "@/store/useLifecycleStore/useLifecycleStore";
 import { useRepairStore } from "@/store/useRepairStore/useRepairStore";
@@ -11,7 +20,6 @@ import {
   useValidationStore,
   type ValidationDecision,
 } from "@/store/useValidationStore/useValidationStore";
-import type { InvestigationRunResponse } from "@/types/investigation.types";
 import { EQUIPMENT_OPTIONS } from "@/utils/repair/repairKnowledge";
 import {
   evaluateGround,
@@ -87,7 +95,106 @@ const DECISIONS: [ValidationDecision, string][] = [
 ];
 
 const ValidationDashboardV2 = () => {
-  const payload = useRepairStore((state) => state.validationPayload);
+  const legacyPayload = useRepairStore((state) => state.validationPayload);
+  const lifecycleRecord = useLifecycleStore((state) => state.record);
+
+  const payload = useMemo<RepairHandoffToValidation | null>(() => {
+    if (legacyPayload) return legacyPayload;
+
+    const indication = lifecycleRecord?.indication;
+    const repair = lifecycleRecord?.repair;
+    const confirmation = lifecycleRecord?.confirmation;
+    if (!indication || !repair || !confirmation) return null;
+
+    const plume: SelectedPlumeContext = {
+      plumeId: indication.plumeId,
+      sourceName: indication.sourceAttribution,
+      latitude: indication.latitude,
+      longitude: indication.longitude,
+      timestamp: indication.observationTimestampUtc ?? "",
+      emissionRateKgHr: indication.emissionRateKgHr,
+      emissionUncertaintyKgHr: indication.uncertaintyKgHr,
+      instrumentCode: "",
+      instrumentLabel: "Not provided",
+      platform: null,
+      detectionQuality: null,
+      sector: "Not provided",
+      gas: "CH4",
+      locationLabel: "Not provided",
+      originalSourceLabel: indication.sourceAttribution,
+      originalSourceUrl: "",
+    };
+
+    const inspection: FieldInspection = {
+      leakFound: "yes",
+      equipmentType: null,
+      component: "Not recorded",
+      defect: repair.defect,
+      measurementValue: "",
+      measurementUnit: "kg/hr",
+      measurementMethod: repair.postRepairMethod ?? "",
+      inspectionDate: repair.inspectionDateUtc,
+      technician: repair.technician,
+      notes: "",
+      photos: [],
+    };
+
+    const postRepair: PostRepairRecord = {
+      measurementValue:
+        repair.postRepairValue === null ? "" : String(repair.postRepairValue),
+      measurementUnit:
+        repair.postRepairUnit === "g/hr" ||
+        repair.postRepairUnit === "scfh" ||
+        repair.postRepairUnit === "ppmv"
+          ? repair.postRepairUnit
+          : "kg/hr",
+      measurementMethod: repair.postRepairMethod ?? "",
+      measurementDate: repair.postRepairDateUtc ?? "",
+      resolved: repair.postRepairEvidenceStatus === "recorded" ? "yes" : null,
+      notes: "",
+      photos: [],
+    };
+
+    return {
+      plume,
+      plumeDetectionDate: indication.observationTimestampUtc ?? "",
+      satelliteEvidence: {
+        outcome: "Insufficient data for comparison.",
+        explanation:
+          "Lifecycle evidence is available, but the legacy investigation conclusion was not stored.",
+        supportingObservationIds: [],
+        independentExternalCount: 0,
+        independentHistoricalCount: 0,
+        deduplicatedCount: 0,
+        groundInspectionDisclaimer:
+          "Agreement across remote datasets does not prove an active field leak.",
+      },
+      inspection,
+      recommendedOptionTitle:
+        repair.actionTaken === "repaired"
+          ? "Repaired component"
+          : "Repair deferred",
+      estimateInputs: {
+        repairCostUsd: "",
+        gasPriceUsdPerMmbtu: "",
+        leakHoursPerYear: "8760",
+        expectedReductionPct: "100",
+        rateBasis: "field",
+      },
+      estimate: {
+        preRepairRateKgHr: indication.emissionRateKgHr,
+        preRepairRateBasis:
+          indication.emissionRateKgHr === null ? null : "satellite",
+        annualMethaneReducedTonnes: null,
+        annualCo2eReducedTonnes: null,
+        annualGasValueUsd: null,
+        paybackMonths: null,
+      },
+      postRepair,
+      handedOffAt: lifecycleRecord.updatedAtUtc,
+    };
+  }, [legacyPayload, lifecycleRecord]);
+
   const searchRadiusKm = useInvestigationStore((state) => state.searchRadiusKm);
   const satelliteCheck = useValidationStore((state) => state.satelliteCheck);
   const satelliteCheckedAt = useValidationStore(
