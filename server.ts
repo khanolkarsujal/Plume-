@@ -103,6 +103,67 @@ async function startServer() {
     });
   });
 
+  server.get("/api/geocoding", async (req: Request, res: Response) => {
+    const query = typeof req.query.q === "string" ? req.query.q.trim() : "";
+    const lon =
+      typeof req.query.lon === "string" ? Number(req.query.lon) : null;
+    const lat =
+      typeof req.query.lat === "string" ? Number(req.query.lat) : null;
+    const limit =
+      typeof req.query.limit === "string" ? Number(req.query.limit) : 5;
+
+    let upstreamUrl: URL;
+    if (query) {
+      if (query.length > 200) {
+        return res.status(400).json({ error: "Location search is too long" });
+      }
+      upstreamUrl = new URL("https://photon.komoot.io/api/");
+      upstreamUrl.searchParams.set("q", query);
+      upstreamUrl.searchParams.set(
+        "limit",
+        String(Math.min(Math.max(limit || 5, 1), 10)),
+      );
+    } else {
+      if (
+        lon === null ||
+        lat === null ||
+        !Number.isFinite(lon) ||
+        !Number.isFinite(lat) ||
+        lon < -180 ||
+        lon > 180 ||
+        lat < -90 ||
+        lat > 90
+      ) {
+        return res.status(400).json({ error: "Invalid longitude or latitude" });
+      }
+      upstreamUrl = new URL("https://photon.komoot.io/reverse");
+      upstreamUrl.searchParams.set("lon", String(lon));
+      upstreamUrl.searchParams.set("lat", String(lat));
+    }
+
+    try {
+      const upstream = await fetch(upstreamUrl, {
+        headers: {
+          Accept: "application/json",
+          "User-Agent": "Plume/1.0 (Methane workflow prototype)",
+        },
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({
+          error: `Geocoding provider returned HTTP ${upstream.status}`,
+        });
+      }
+      const data = await upstream.json();
+      res.setHeader("Cache-Control", "public, max-age=300");
+      return res.status(200).json(data);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Geocoding request failed";
+      return res.status(502).json({ error: message });
+    }
+  });
+
   const handleInvestigationRoute = async (
     req: Request,
     res: Response,
@@ -293,13 +354,13 @@ async function startServer() {
   );
 
   server.post(
-    '/api/ai/guidance',
-    express.json({ limit: '64kb' }),
+    "/api/ai/guidance",
+    express.json({ limit: "64kb" }),
     async (req: Request, res: Response) => {
       const parsed = AiGuidanceRequestSchema.safeParse(req.body);
       if (!parsed.success) {
         return res.status(400).json({
-          error: 'Invalid AI guidance request payload',
+          error: "Invalid AI guidance request payload",
           details: parsed.error.flatten(),
         });
       }
@@ -309,10 +370,10 @@ async function startServer() {
         return res.status(200).json(guidance);
       } catch (err) {
         const message =
-          err instanceof Error ? err.message : 'Failed to generate AI guidance';
+          err instanceof Error ? err.message : "Failed to generate AI guidance";
         return res.status(502).json({ error: message });
       }
-    }
+    },
   );
 
   server.use((req: Request, res: Response) => handle(req, res));
