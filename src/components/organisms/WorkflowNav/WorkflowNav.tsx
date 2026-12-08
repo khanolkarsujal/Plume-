@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
 import {
   NavigationMenu,
   NavigationMenuItem,
@@ -40,7 +41,9 @@ const WorkflowNav = ({ record: propRecord }: WorkflowNavProps) => {
     const listEl = listRef.current;
     const activeEl = itemRefs.current[pathname];
     if (!listEl || !activeEl) {
-      setActivePill((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      setActivePill((prev) =>
+        prev.visible ? { ...prev, visible: false } : prev,
+      );
       return;
     }
 
@@ -52,7 +55,7 @@ const WorkflowNav = ({ record: propRecord }: WorkflowNavProps) => {
     setActivePill({ left, width, visible: width > 0 });
   }, [pathname]);
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     updateActivePill();
   }, [updateActivePill, record]);
 
@@ -72,7 +75,7 @@ const WorkflowNav = ({ record: propRecord }: WorkflowNavProps) => {
     <header
       className={cn(
         fonts.Inter.className,
-        "relative z-40 flex h-12 w-full shrink-0 items-center justify-between gap-4 border-b border-zinc-200/80 bg-white px-4 sm:px-6"
+        "relative z-40 flex h-12 w-full shrink-0 items-center justify-between gap-4 border-b border-zinc-200/80 bg-white px-4 sm:px-6",
       )}
     >
       {/* Left: Existing product brand */}
@@ -145,7 +148,7 @@ const WorkflowNav = ({ record: propRecord }: WorkflowNavProps) => {
                           "inline-flex h-8 items-center rounded-md px-3 text-[13.5px] font-medium tracking-[-0.01em] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D95F18]/30 sm:px-3.5 sm:text-[14px]",
                           isActive
                             ? "text-[#9A3D09]"
-                            : "text-zinc-600 hover:bg-[#D95F18]/[0.07] hover:text-zinc-950"
+                            : "text-zinc-600 hover:bg-[#D95F18]/[0.07] hover:text-zinc-950",
                         )}
                       >
                         <span className="whitespace-nowrap">{label}</span>
