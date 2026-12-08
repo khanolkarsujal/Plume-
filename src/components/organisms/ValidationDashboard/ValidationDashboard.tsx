@@ -68,14 +68,19 @@ export const ValidationDashboard = () => {
 
     return (
         <div className={styles.container}>
-            <div className={styles.mainColumn}>
-                <BeforeAfterEvidence record={record} ground={evaluation.ground} />
+            {/* A. Validation Outcome & Before/After Comparison */}
+            <BeforeAfterEvidence
+                record={record}
+                ground={evaluation.ground}
+                evaluation={evaluation}
+            />
+
+            {/* B. Satellite Follow-Up Evidence (Left) + C. Reviewer Sign-Off (Right) */}
+            <div className={styles.validationWorkspaceGrid}>
                 <SatelliteFollowUpStatus
                     observations={satelliteFollowUp}
                     cutoffDateUtc={evaluation.cutoffDateUtc}
                 />
-            </div>
-            <aside className={styles.sideColumn} aria-label='Validation verdict and sign-off'>
                 <ReviewerSignOffForm
                     record={record}
                     evaluation={evaluation}
@@ -85,7 +90,7 @@ export const ValidationDashboard = () => {
                         void syncToServer();
                     }}
                 />
-            </aside>
+            </div>
         </div>
     );
 };

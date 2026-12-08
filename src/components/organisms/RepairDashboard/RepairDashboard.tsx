@@ -19,21 +19,31 @@ export const RepairDashboard = () => {
 
     return (
         <div className={styles.container}>
-            <div className={styles.mainColumn}>
-                <ConfirmedIndicationSummary record={record} />
-                <RepairPlanningForm
-                    initialValue={record.repair}
-                    onSave={(repair) => {
-                        saveRepair(repair);
-                        void syncToServer();
-                    }}
-                />
+            {/* A. Confirmed Indication Summary */}
+            <ConfirmedIndicationSummary record={record} />
+
+            {/* B. Equipment Repair Record + C. Observation Impact & Validation Handoff */}
+            <div className={styles.repairWorkspaceGrid}>
+                <div className={styles.mainColumn}>
+                    <RepairPlanningForm
+                        initialValue={record.repair}
+                        onSave={(repair) => {
+                            saveRepair(repair);
+                            void syncToServer();
+                        }}
+                    />
+                </div>
+                <aside
+                    className={styles.sideColumn}
+                    aria-label='Observation impact and validation handoff'
+                >
+                    <ImpactEstimatePanel record={record} />
+                    <ValidationHandoffPanel record={record} />
+                </aside>
             </div>
-            <aside className={styles.sideColumn} aria-label='Repair status and estimates'>
-                <ValidationHandoffPanel record={record} />
-                <ImpactEstimatePanel record={record} />
-                <AiGuidancePanel record={record} />
-            </aside>
+
+            {/* D. Intelligence Lab */}
+            <AiGuidancePanel record={record} />
         </div>
     );
 };

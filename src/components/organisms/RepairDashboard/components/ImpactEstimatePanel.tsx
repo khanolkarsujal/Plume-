@@ -1,6 +1,7 @@
-import { ProvenanceBadge } from '@/components/atoms/ProvenanceBadge/ProvenanceBadge';
+import { ChevronDown } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
 import type { LifecycleRecord } from '@/lifecycle';
-import styles from './RepairSections.module.scss';
 
 interface ImpactEstimatePanelProps {
     record: LifecycleRecord;
@@ -12,36 +13,72 @@ export function ImpactEstimatePanel({ record }: ImpactEstimatePanelProps) {
     const co2eKgHr = rateKgHr !== null ? Number((rateKgHr * gwp100).toFixed(2)) : null;
 
     return (
-        <section className={styles.card} aria-labelledby='impact-estimate-heading'>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-                <h2 id='impact-estimate-heading' className={styles.heading}>
-                    Model Estimate: Observation Impact
+        <Card
+            aria-labelledby='impact-estimate-heading'
+            className='w-full rounded-xl border border-solid border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]'
+        >
+            <div className='mb-3.5 flex items-center justify-between gap-2 border-b border-slate-100 pb-3'>
+                <h2
+                    id='impact-estimate-heading'
+                    className='text-sm font-semibold text-slate-900'
+                >
+                    02 — Observation impact
                 </h2>
-                <ProvenanceBadge kind='model' />
+                <Badge
+                    variant='outline'
+                    className='rounded-md border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700'
+                >
+                    Model estimate
+                </Badge>
             </div>
-            <p className={styles.warningNotice}>
-                <strong>Model estimate only:</strong> Single-observation rate is never scaled
-                into annual totals, and no avoided methane is claimed before Validation.
-            </p>
-            <dl className={styles.dl}>
+
+            <div className='space-y-3'>
                 <div>
-                    <dt>Observed Rate (CH4)</dt>
-                    <dd>{rateKgHr !== null ? `${rateKgHr} kg/hr` : 'Not provided'}</dd>
+                    <div className='text-2xl font-bold tracking-tight text-slate-900 tabular-nums'>
+                        {rateKgHr !== null
+                            ? rateKgHr.toLocaleString(undefined, {
+                                  maximumFractionDigits: 1,
+                              })
+                            : 'Not provided'}
+                    </div>
+                    <div className='mt-0.5 text-xs text-slate-500'>
+                        Observed methane rate · kg/hr
+                    </div>
                 </div>
-                <div>
-                    <dt>CO2e Rate (GWP100 = 28)</dt>
-                    <dd>{co2eKgHr !== null ? `${co2eKgHr} kg CO2e/hr` : 'Not provided'}</dd>
+
+                <div className='border-t border-slate-100 pt-3'>
+                    <div className='text-base font-semibold text-slate-900 tabular-nums'>
+                        {co2eKgHr !== null
+                            ? co2eKgHr.toLocaleString(undefined, {
+                                  maximumFractionDigits: 1,
+                              })
+                            : 'Not provided'}
+                    </div>
+                    <div className='mt-0.5 text-xs text-slate-500'>
+                        CO₂e rate · kg CO₂e/hr (GWP100 = 28)
+                    </div>
                 </div>
-            </dl>
-            <details className={styles.notice}>
-                <summary style={{ cursor: 'pointer', fontWeight: 600 }}>
-                    Technical assumptions & formula
-                </summary>
-                <p style={{ margin: '8px 0 0' }}>
-                    Formula: CH4 (kg/hr) × 28 (IPCC AR5 GWP100). Single-observation basis;
-                    never scaled to annual totals.
+
+                <p className='rounded-lg border border-solid border-slate-200 bg-[#F8FAFC] px-3 py-2.5 text-[11px] leading-relaxed text-slate-600'>
+                    <strong className='font-semibold text-slate-800'>
+                        Model estimate only:
+                    </strong>{' '}
+                    A single-observation rate must not be presented as annual emissions or
+                    avoided methane savings.
                 </p>
-            </details>
-        </section>
+
+                <details className='group rounded-lg border border-solid border-slate-200 bg-white px-3 py-2 text-xs text-slate-600'>
+                    <summary className='flex cursor-pointer list-none items-center justify-between font-medium text-slate-800'>
+                        <span>Technical assumptions &amp; formula</span>
+                        <ChevronDown className='h-3.5 w-3.5 text-slate-400 transition-transform group-open:rotate-180' />
+                    </summary>
+                    <p className='mt-2 border-t border-slate-100 pt-2 text-[11px] leading-relaxed text-slate-600'>
+                        Formula: CH₄ (kg/hr) × 28 (IPCC AR5 GWP100). Single-observation
+                        basis; distinct from verified post-repair measurements and never
+                        scaled to annual totals.
+                    </p>
+                </details>
+            </div>
+        </Card>
     );
 }
