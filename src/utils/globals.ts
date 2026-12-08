@@ -111,7 +111,7 @@ export const CLUSTERING_MAX_ZOOM = 11;
 // Consider attempting optimization ?optimize=true
 // https://docs.mapbox.com/help/troubleshooting/mapbox-gl-js-performance/#remove-unused-features
 // We can clean up the other mapbox env variables since we no longer need them
-export const CH4_PRIMARY_COLOR = '#6b01b3';
+export const CH4_PRIMARY_COLOR = '#D95F18';
 export const CO2_PRIMARY_COLOR = '#d00a75';
 export const DEFAULT_MAPBOX_STYLE_ID = 'carbonmapper/cltx4u53x018y01pbhlo78d9g';
 

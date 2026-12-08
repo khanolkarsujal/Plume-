@@ -54,18 +54,18 @@ function createActivePlumeImageData(): ImageData {
     ctx.beginPath();
     ctx.arc(10, 10, 6.5, 0, Math.PI * 2);
     ctx.lineWidth = 2.3;
-    ctx.strokeStyle = '#FD9010';
+    ctx.strokeStyle = '#D95F18';
     ctx.stroke();
     ctx.beginPath();
     ctx.arc(10, 10, 1.8, 0, Math.PI * 2);
-    ctx.fillStyle = '#FD9010';
+    ctx.fillStyle = '#D95F18';
     ctx.fill();
     return ctx.getImageData(0, 0, s, s);
 }
 
 export const addActiveSourceMarkers = (map: MapLike) => {
     if (!map.hasImage('ch4SourceMarker')) {
-        map.addImage('ch4SourceMarker', createCircleMarkerImageData('#6B01B3'));
+        map.addImage('ch4SourceMarker', createCircleMarkerImageData('#D95F18'));
     }
     if (!map.hasImage('co2SourceMarker')) {
         map.addImage('co2SourceMarker', createCircleMarkerImageData('#d00a75'));

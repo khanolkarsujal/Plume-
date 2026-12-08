@@ -1,4 +1,11 @@
+import dns from "node:dns";
+import net from "node:net";
 import { config as loadEnv } from "dotenv";
+
+dns.setDefaultResultOrder("ipv4first");
+(
+  net as unknown as { setDefaultAutoSelectFamily?: (val: boolean) => void }
+).setDefaultAutoSelectFamily?.(false);
 
 loadEnv();
 import express, { Request, Response } from "express";

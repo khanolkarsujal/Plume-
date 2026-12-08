@@ -95,7 +95,7 @@ export const PlumeImageLayer = ({ plumeId, plumeUuid }: PlumeImageLayerProps) =>
             pushFromDict(plumeId);
         }
 
-        if (typeof plumeUuid === 'string' && selectedSourceData !== undefined) {
+        if (typeof plumeUuid === 'string' && selectedSourceData !== undefined && Array.isArray(selectedSourceData.plumes)) {
             const plume = selectedSourceData.plumes.find(p => p.id === plumeUuid);
             if (plume !== undefined && plume.plume_bounds !== null && !seen.has(plume.plume_id)) {
                 seen.add(plume.plume_id);

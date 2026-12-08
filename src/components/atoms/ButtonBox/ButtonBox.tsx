@@ -1,11 +1,11 @@
-import classNames from 'classnames';
 import type { ReactNode, MouseEvent } from 'react';
 import type { IconName } from '@/components/atoms/Icon/Icon';
+import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/hooks/useGTM';
 import { type Props as TooltipProps } from '@/components/atoms/Tooltip/Tooltip';
+import { cn } from '@/lib/utils';
 import Icon from '../Icon/Icon';
 import Tooltip from '../Tooltip/Tooltip';
-import styles from './ButtonBox.module.scss';
 
 type Props = {
     children?: string | ReactNode;
@@ -32,8 +32,6 @@ type Props = {
 
 const ButtonBox = ({
     children,
-    details,
-    user,
     filled,
     small,
     tiny,
@@ -52,22 +50,6 @@ const ButtonBox = ({
     trackingTitle,
     noTracking = false
 }: Props) => {
-    const className = classNames(
-        styles.button,
-        { [styles.details]: details },
-        { [styles.user]: user },
-        { [styles.small]: small },
-        { [styles.tiny]: tiny },
-        { [styles.disabled]: disabled },
-        { [styles.success]: success },
-        { [styles.transparent]: transparent },
-        { [styles.filled]: filled },
-        { [styles.outline]: outline },
-        { [styles.icon]: icon },
-        { [styles['stack-child']]: stackChild },
-        propClassName
-    );
-
     const trackingTitleWithFallback =
         trackingTitle ||
         ariaLabel ||
@@ -84,19 +66,35 @@ const ButtonBox = ({
         });
     }
 
+    const variant = transparent
+        ? 'ghost'
+        : outline
+          ? 'outline'
+          : filled
+            ? 'default'
+            : 'secondary';
+
+    const size = tiny || small || stackChild ? 'sm' : 'default';
+
     return (
-        <button
-            className={className}
+        <Button
+            variant={variant}
+            size={size}
+            className={cn(
+                'relative',
+                success && 'border-[#A9CDBD] bg-[#DCEFE6] text-[#1E293B]',
+                propClassName
+            )}
             aria-label={ariaLabel}
             onClick={noTracking ? onClick : onClickTracked}
             disabled={disabled}
             type={type ?? 'button'}
-            style={{ gridArea }}
+            style={gridArea ? { gridArea } : undefined}
         >
             {icon && <Icon icon={icon} />}
             {children}
             {tooltip && <Tooltip text={tooltip.text} position='top' inline />}
-        </button>
+        </Button>
     );
 };
 

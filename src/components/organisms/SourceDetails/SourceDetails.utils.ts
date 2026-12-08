@@ -49,11 +49,11 @@ export const useLocationData = (
 const getDataFromFeatureContext = (
   feature: SourceDetailsTypes.LocationFeature,
 ) => {
-  const { context } = feature;
+  const context = Array.isArray(feature?.context) ? feature.context : [];
 
-  const district = context.find(({ id }) => id.includes("district")) || null;
-  const region = context.find(({ id }) => id.includes("region")) || null;
-  const country = context.find(({ id }) => id.includes("country")) || null;
+  const district = context.find(({ id }) => id?.includes("district")) || null;
+  const region = context.find(({ id }) => id?.includes("region")) || null;
+  const country = context.find(({ id }) => id?.includes("country")) || null;
 
   return [district, country, region];
 };

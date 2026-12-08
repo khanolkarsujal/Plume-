@@ -1,19 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import * as z from 'zod';
-import type { FormEvent } from 'react';
+import type { FormEvent, KeyboardEvent } from 'react';
 import { useId, useState, useEffect, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
+import { ComponentSearch } from '@/components/ui/component-search';
 import { useFilterStore } from '@/store/useFilterStore/useFilterStore';
 import { usePanelActions } from '@/store/usePanelStore/usePanelStore';
 import { debounce } from '@/utils/debounce';
 import { useLocation } from '@/utils/geocoding';
 import { shortenText } from '@/utils/shortenText';
 import { usePortalQueryParams } from '@/utils/usePortalQueryParams';
-import ButtonIcon from '@/components/atoms/ButtonIcon/ButtonIcon';
 import { useCloseSourceDetailsHandler } from '@/components/organisms/SourceDetails/useCloseSourceDetails';
-import styles from './DashboardLivesearch.module.scss';
 
 const LivesearchDropdown = dynamic(() => import('../LivesearchDropdown/LivesearchDropdown'), { ssr: false });
 
@@ -61,53 +59,45 @@ const DashboardLivesearch = () => {
         (errors.livesearch || selectedLocation?.name) && setSearchInput('');
     }, [errors.livesearch, selectedLocation?.name]);
 
+    const handleClear = () => {
+        reset({ livesearch: '' });
+        setSearchInput('');
+        setLivesearchTerm('');
+        if (selectedLocation?.name) {
+            setParams({ location: null });
+        }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+        if (event.key === 'Escape') {
+            handleClear();
+            setLeftPanel(null);
+        }
+    };
+
+    const hasValue = Boolean(watchField?.length || selectedLocation?.name);
+
     return (
         <>
-            <form className={styles.livesearch} onSubmit={onSubmit}>
-                <div className={styles.item}>
-                    <label htmlFor={`livesearch-input-${id}`} className={styles.label}>
-                        <ButtonIcon
-                            icon='loupe'
-                            ariaLabel='Search location'
-                            disabled
-                            options={{
-                                blue: true
-                            }}
-                        />
-                    </label>
-
-                    <input
-                        className={classNames(styles.input, { 'is-empty': !selectedLocation?.name?.length })}
-                        type='text'
-                        autoComplete='off'
-                        {...register('livesearch', {
-                            onChange: debouncedOnChange
-                            // onBlur: debouncedOnBlur
-                        })}
-                        id={`livesearch-input-${id}`}
-                        placeholder='Search by location, coordinate or ID'
-                        data-cy-id='livesearch-input'
-                    />
-
-                    {selectedLocation?.name && (
-                        <div className={classNames('livesearch__current', styles.abs, styles.current)}>
-                            <span>{shortenText(selectedLocation?.name, 35)}</span>
-                        </div>
-                    )}
-
-                    <div className={classNames('livesearch__placeholder', styles.abs, styles.placeholder)}>
-                        <span>
-                            <strong>Search</strong>
-                            by location, coordinate or name
-                        </span>
-                    </div>
-
-                    {selectedLocation?.name && (
-                        <button className={styles.delete} type='button' onClick={() => setParams({ location: null })}>
-                            <ButtonIcon icon='closer-big' ariaLabel='Delete Location' noTracking />
-                        </button>
-                    )}
-                </div>
+            <form className='w-[220px] sm:w-[290px]' onSubmit={onSubmit}>
+                <ComponentSearch
+                    type='text'
+                    autoComplete='off'
+                    {...register('livesearch', {
+                        onChange: debouncedOnChange
+                    })}
+                    id={`livesearch-input-${id}`}
+                    placeholder={
+                        selectedLocation?.name
+                            ? shortenText(selectedLocation.name, 30)
+                            : 'Search location, coordinates, plume or source ID'
+                    }
+                    aria-label='Search location, coordinates, plume or source ID'
+                    data-cy-id='livesearch-input'
+                    showClear={hasValue}
+                    onClear={handleClear}
+                    onKeyDown={handleKeyDown}
+                />
             </form>
             {watchField && !errors.livesearch && <LivesearchDropdown searchInput={searchInput} callback={reset} />}
         </>

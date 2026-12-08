@@ -93,7 +93,7 @@ const SOURCE_CLUSTER_LAYOUT: SymbolLayerSpecification['layout'] = {
     'text-font': ['Open Sans Bold', 'Noto Sans Regular']
 };
 const SOURCE_CLUSTER_PAINT: SymbolLayerSpecification['paint'] = {
-    'text-color': 'white'
+    'text-color': '#FFFFFF'
 };
 const SOURCE_CLUSTER_FILTER: any = ['has', 'point_count'];
 const SOURCE_POINT_FILTER: any = ['!', SOURCE_CLUSTER_FILTER];

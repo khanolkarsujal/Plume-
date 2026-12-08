@@ -9,8 +9,8 @@ import type { DashboardLayoutTypes } from './DashboardLayout.types';
 const DashboardLayout = ({ children }: DashboardLayoutTypes.Props) => (
     <LocalStorageProvider>
         <MapProvider>
-            <div className='dashboard'>
-                <WorkflowNav />
+            <WorkflowNav />
+            <div className='dashboard' style={{ top: '3rem', height: 'calc(100vh - 3rem)' }}>
                 <div className='dashboard__inner'>{children}</div>
             </div>
             <NewMap />

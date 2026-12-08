@@ -5,6 +5,8 @@ import classNames from 'classnames';
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ReactGlMap, { Layer, Source, type MapLayerMouseEvent, type MapRef } from 'react-map-gl/maplibre';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import type { EvidenceObservation, SelectedPlumeContext } from '@/types/investigation.types';
 import { MAP_STYLES_CONFIG } from '@/utils/globals';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -240,50 +242,50 @@ export const ComparisonMap = ({
     }, [selectedPlume.plumeBounds, selectedPlume.plumePng]);
 
     return (
-        <div className={styles.wrapper}>
-            <div className={styles.mapStage}>
-                <div className={styles.mapTopControls}>
-                    <button
-                        type='button'
-                        className={classNames(styles.mapBtn, {
-                            [styles.mapBtnActive]: basemap === 'og',
-                        })}
-                        onClick={() => setBasemap('og')}
+        <div className='flex w-full flex-col gap-4 lg:flex-row lg:items-stretch'>
+            {/* LEFT COLUMN (~73%): Dominant Map Stage */}
+            <div className='relative h-[420px] w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-100 sm:h-[480px] lg:w-[73%] lg:shrink-0'>
+                <div className='pointer-events-none absolute left-3 right-3 top-3 z-10 flex flex-wrap items-center justify-between gap-2'>
+                    <div
+                        role='group'
+                        aria-label='Basemap style'
+                        className='pointer-events-auto inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5 shadow-sm'
                     >
-                        Streets
-                    </button>
-                    <button
-                        type='button'
-                        className={classNames(styles.mapBtn, {
-                            [styles.mapBtnActive]: basemap === 'satellite',
-                        })}
-                        onClick={() => setBasemap('satellite')}
-                    >
-                        Satellite
-                    </button>
-                    <button type='button' className={styles.mapBtn} onClick={recenterMap}>
-                        Reset View ({searchRadiusKm} km)
-                    </button>
-                </div>
+                        <button
+                            type='button'
+                            className={cn(
+                                'rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-150',
+                                basemap === 'og'
+                                    ? 'bg-[#DCEFE6] text-[#1E293B]'
+                                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                            )}
+                            onClick={() => setBasemap('og')}
+                        >
+                            Streets
+                        </button>
+                        <button
+                            type='button'
+                            className={cn(
+                                'rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-150',
+                                basemap === 'satellite'
+                                    ? 'bg-[#DCEFE6] text-[#1E293B]'
+                                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                            )}
+                            onClick={() => setBasemap('satellite')}
+                        >
+                            Satellite
+                        </button>
+                    </div>
 
-                <div className={styles.mapLegend} aria-hidden='true'>
-                    <div className={styles.legendTitle}>Map Legend</div>
-                    <div className={styles.legendItem}>
-                        <span className={styles.legendSwatchRed} />
-                        <span>Original Plume (Solid Red)</span>
-                    </div>
-                    <div className={styles.legendItem}>
-                        <span className={styles.legendSwatchBlue} />
-                        <span>NASA EMIT (Blue Dotted)</span>
-                    </div>
-                    <div className={styles.legendItem}>
-                        <span className={styles.legendSwatchYellow} />
-                        <span>UNEP MARS (Yellow Dotted)</span>
-                    </div>
-                    <div className={styles.legendItem}>
-                        <span className={styles.legendSwatchPurple} />
-                        <span>CM Historical (Purple Dotted)</span>
-                    </div>
+                    <Button
+                        type='button'
+                        variant='outline'
+                        size='sm'
+                        onClick={recenterMap}
+                        className='pointer-events-auto h-8 bg-white text-xs shadow-sm'
+                    >
+                        Reset View ({searchRadiusKm} km)
+                    </Button>
                 </div>
 
                 <ReactGlMap
@@ -394,7 +396,7 @@ export const ComparisonMap = ({
                                         'case',
                                         ['boolean', ['get', 'dedup'], false],
                                         '#94A3B8',
-                                        '#9333EA',
+                                        '#D95F18',
                                     ],
                                     'fill-opacity': [
                                         'case',
@@ -412,7 +414,7 @@ export const ComparisonMap = ({
                                         'case',
                                         ['boolean', ['get', 'dedup'], false],
                                         '#94A3B8',
-                                        '#9333EA',
+                                        '#D95F18',
                                     ],
                                     'line-width': [
                                         'case',
@@ -518,87 +520,137 @@ export const ComparisonMap = ({
                 )}
             </div>
 
-            <aside className={styles.sidebar}>
-                <h3 className={styles.sidebarTitle}>Comparison Layers</h3>
-                <div className={styles.layerList}>
-                    <label className={styles.layerRow}>
-                        <span className={styles.layerLeft}>
-                            <input
-                                type='checkbox'
-                                checked={visibleLayers.original}
-                                onChange={() => toggleLayer('original')}
-                            />
-                            <span
-                                className={classNames(styles.swatch, styles.swatchCircle)}
-                                style={{ backgroundColor: '#DC2626' }}
-                            />
-                            <span className={styles.layerName}>Original CM Plume</span>
-                        </span>
-                        <span className={styles.layerCount}>1</span>
-                    </label>
+            {/* RIGHT COLUMN (~27%): Dedicated Scientific Comparison Layers Panel */}
+            <aside
+                aria-label='Comparison layers'
+                className='flex w-full min-w-0 flex-1 flex-col justify-between rounded-lg border border-slate-200 bg-[#F8FAFC] p-4'
+            >
+                <div>
+                    <div className='mb-3'>
+                        <h3 className='text-[11px] font-semibold uppercase tracking-wider text-slate-700'>
+                            Comparison Layers
+                        </h3>
+                        <p className='mt-0.5 text-xs text-slate-500'>
+                            Toggle sources to compare observations.
+                        </p>
+                    </div>
 
-                    <label className={styles.layerRow}>
-                        <span className={styles.layerLeft}>
-                            <input
-                                type='checkbox'
-                                checked={visibleLayers.emit}
-                                onChange={() => toggleLayer('emit')}
-                            />
-                            <span className={styles.swatch} style={{ backgroundColor: '#0284C7' }} />
-                            <span className={styles.layerName}>NASA EMIT (Blue Dotted)</span>
-                        </span>
-                        <span className={styles.layerCount}>{emitMatches.length}</span>
-                    </label>
+                    <div className='divide-y divide-slate-200/70 rounded-lg border border-slate-200 bg-white'>
+                        <label className='flex cursor-pointer items-center justify-between gap-2 px-3 py-2.5 transition-colors hover:bg-[#DCEFE6]/35'>
+                            <span className='flex min-w-0 items-center gap-2.5'>
+                                <input
+                                    type='checkbox'
+                                    checked={visibleLayers.original}
+                                    onChange={() => toggleLayer('original')}
+                                    className='h-3.5 w-3.5 shrink-0 accent-[#D95F18]'
+                                />
+                                <span
+                                    aria-hidden='true'
+                                    className='h-2.5 w-2.5 shrink-0 rounded-full'
+                                    style={{ backgroundColor: '#DC2626' }}
+                                />
+                                <span className='truncate text-xs font-medium text-slate-800'>
+                                    Original CM Plume
+                                </span>
+                            </span>
+                            <span className='shrink-0 font-mono text-xs font-semibold text-slate-700 tabular-nums'>
+                                1
+                            </span>
+                        </label>
 
-                    <label className={styles.layerRow}>
-                        <span className={styles.layerLeft}>
-                            <input
-                                type='checkbox'
-                                checked={visibleLayers.mars}
-                                onChange={() => toggleLayer('mars')}
-                            />
-                            <span
-                                className={classNames(styles.swatch, styles.swatchCircle)}
-                                style={{ backgroundColor: '#CA8A04' }}
-                            />
-                            <span className={styles.layerName}>UNEP MARS (Yellow Dotted)</span>
-                        </span>
-                        <span className={styles.layerCount}>{marsMatches.length}</span>
-                    </label>
+                        <label className='flex cursor-pointer items-center justify-between gap-2 px-3 py-2.5 transition-colors hover:bg-[#DCEFE6]/35'>
+                            <span className='flex min-w-0 items-center gap-2.5'>
+                                <input
+                                    type='checkbox'
+                                    checked={visibleLayers.emit}
+                                    onChange={() => toggleLayer('emit')}
+                                    className='h-3.5 w-3.5 shrink-0 accent-[#D95F18]'
+                                />
+                                <span
+                                    aria-hidden='true'
+                                    className='h-2.5 w-2.5 shrink-0 rounded-full'
+                                    style={{ backgroundColor: '#0284C7' }}
+                                />
+                                <span className='truncate text-xs font-medium text-slate-800'>
+                                    NASA EMIT (Blue Dotted)
+                                </span>
+                            </span>
+                            <span className='shrink-0 font-mono text-xs font-semibold text-slate-700 tabular-nums'>
+                                {emitMatches.length}
+                            </span>
+                        </label>
 
-                    <label className={styles.layerRow}>
-                        <span className={styles.layerLeft}>
-                            <input
-                                type='checkbox'
-                                checked={visibleLayers.cmHistorical}
-                                onChange={() => toggleLayer('cmHistorical')}
-                            />
-                            <span
-                                className={classNames(styles.swatch, styles.swatchCircle)}
-                                style={{ backgroundColor: '#9333EA' }}
-                            />
-                            <span className={styles.layerName}>CM Historical (Purple Dotted)</span>
-                        </span>
-                        <span className={styles.layerCount}>{cmHistoricalMatches.length}</span>
-                    </label>
+                        <label className='flex cursor-pointer items-center justify-between gap-2 px-3 py-2.5 transition-colors hover:bg-[#DCEFE6]/35'>
+                            <span className='flex min-w-0 items-center gap-2.5'>
+                                <input
+                                    type='checkbox'
+                                    checked={visibleLayers.mars}
+                                    onChange={() => toggleLayer('mars')}
+                                    className='h-3.5 w-3.5 shrink-0 accent-[#D95F18]'
+                                />
+                                <span
+                                    aria-hidden='true'
+                                    className='h-2.5 w-2.5 shrink-0 rounded-full'
+                                    style={{ backgroundColor: '#CA8A04' }}
+                                />
+                                <span className='truncate text-xs font-medium text-slate-800'>
+                                    UNEP MARS (Yellow Dotted)
+                                </span>
+                            </span>
+                            <span className='shrink-0 font-mono text-xs font-semibold text-slate-700 tabular-nums'>
+                                {marsMatches.length}
+                            </span>
+                        </label>
 
-                    <label className={styles.layerRow}>
-                        <span className={styles.layerLeft}>
-                            <input
-                                type='checkbox'
-                                checked={visibleLayers.radius}
-                                onChange={() => toggleLayer('radius')}
-                            />
-                            <span
-                                className={styles.swatch}
-                                style={{ border: '1.5px dashed #475569', backgroundColor: 'transparent' }}
-                            />
-                            <span className={styles.layerName}>Search Radius ({searchRadiusKm} km)</span>
-                        </span>
-                    </label>
+                        <label className='flex cursor-pointer items-center justify-between gap-2 px-3 py-2.5 transition-colors hover:bg-[#DCEFE6]/35'>
+                            <span className='flex min-w-0 items-center gap-2.5'>
+                                <input
+                                    type='checkbox'
+                                    checked={visibleLayers.cmHistorical}
+                                    onChange={() => toggleLayer('cmHistorical')}
+                                    className='h-3.5 w-3.5 shrink-0 accent-[#D95F18]'
+                                />
+                                <span
+                                    aria-hidden='true'
+                                    className='h-2.5 w-2.5 shrink-0 rounded-full'
+                                    style={{ backgroundColor: '#D95F18' }}
+                                />
+                                <span className='truncate text-xs font-medium text-slate-800'>
+                                    CM Historical (Orange Dotted)
+                                </span>
+                            </span>
+                            <span className='shrink-0 font-mono text-xs font-semibold text-slate-700 tabular-nums'>
+                                {cmHistoricalMatches.length}
+                            </span>
+                        </label>
+                    </div>
+
+                    {/* Separated Geographical Search Boundary */}
+                    <div className='mt-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5'>
+                        <div className='text-[10px] font-semibold uppercase tracking-wider text-slate-500'>
+                            Geographical search boundary
+                        </div>
+                        <label className='mt-1.5 flex cursor-pointer items-center justify-between gap-2'>
+                            <span className='flex min-w-0 items-center gap-2.5'>
+                                <input
+                                    type='checkbox'
+                                    checked={visibleLayers.radius}
+                                    onChange={() => toggleLayer('radius')}
+                                    className='h-3.5 w-3.5 shrink-0 accent-[#D95F18]'
+                                />
+                                <span
+                                    aria-hidden='true'
+                                    className='h-2.5 w-2.5 shrink-0 rounded-full border-[1.5px] border-dashed border-slate-600'
+                                />
+                                <span className='truncate text-xs font-medium text-slate-800'>
+                                    Search Radius ({searchRadiusKm} km)
+                                </span>
+                            </span>
+                        </label>
+                    </div>
                 </div>
 
-                <p className={styles.mapHint}>
+                <p className='mt-3 border-t border-slate-200/80 pt-3 text-[11px] leading-relaxed text-slate-500'>
                     Click any dotted circular boundary on the map to inspect feature details and source records. Muted slate circles in CM Historical represent EMIT overpasses deduplicated against NASA EMIT v2.
                 </p>
             </aside>

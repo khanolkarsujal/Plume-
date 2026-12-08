@@ -1,11 +1,18 @@
-import { Inter } from 'next/font/google';
+import { IBM_Plex_Sans, Inter } from 'next/font/google';
 import localFont from 'next/font/local';
 
 const inter = Inter({
     subsets: ['latin'],
-    weight: ['400'],
-    variable: '--font-secondary',
-    fallback: ['Helvetica', 'ui-sans-serif']
+    weight: ['400', '500', '600', '700'],
+    variable: '--font-primary',
+    fallback: ['ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif']
+});
+
+const ibmPlexSans = IBM_Plex_Sans({
+    subsets: ['latin'],
+    weight: ['400', '500', '600'],
+    variable: '--font-ibm-plex-sans',
+    fallback: ['ui-sans-serif', 'system-ui', 'sans-serif']
 });
 
 const Graphik = localFont({
@@ -57,7 +64,8 @@ const Graphik = localFont({
 
 const fonts = {
     Graphik,
-    Inter: inter
+    Inter: inter,
+    IbmPlexSans: ibmPlexSans
 };
 
 export default fonts;

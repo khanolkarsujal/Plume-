@@ -73,7 +73,7 @@ const FilterRange = ({ min, max, step, values: initialValues, isPercentage, onCh
                             style={{
                                 background: getTrackBackground({
                                     values,
-                                    colors: ['transparent', isAccessibility ? '#0026FF' : '#3E8CF0', 'transparent'],
+                                    colors: ['transparent', '#A9CDBD', 'transparent'],
                                     min,
                                     max
                                 })

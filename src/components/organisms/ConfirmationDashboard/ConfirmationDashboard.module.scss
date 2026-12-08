@@ -113,9 +113,9 @@
 
 .btnPrimary {
   appearance: none;
-  border: 1px solid #2563eb;
-  background: #2563eb;
-  color: #ffffff;
+  border: 1px solid #A9CDBD;
+  background: #DCEFE6;
+  color: #1E293B;
   min-height: 44px;
   padding: 10px 16px;
   border-radius: 6px;
@@ -126,11 +126,11 @@
   transition: background-color 150ms ease;
 
   &:hover:not(:disabled) {
-    background: #1d4ed8;
+    background: #CDE5DA;
   }
 
   &:focus-visible {
-    outline: 3px solid #2563eb;
+    outline: 3px solid #A9CDBD;
     outline-offset: 2px;
   }
 
@@ -223,7 +223,7 @@
 }
 
 .inlineLink {
-  color: #1d4ed8;
+  color: #374151;
   text-decoration: underline;
   font-weight: 600;
   font-size: 12px;
@@ -391,7 +391,7 @@
 }
 
 .evidenceHighlighted {
-  border-color: #1d4ed8;
+  border-color: #374151;
   background: #eff6ff;
 }
 

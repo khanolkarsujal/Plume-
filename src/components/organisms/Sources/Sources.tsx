@@ -1,15 +1,20 @@
-import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowUpDown, X } from 'lucide-react';
 import { useState, memo } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue
+} from '@/components/ui/select';
 import { useRightPanel, usePanelActions } from '@/store/usePanelStore/usePanelStore';
 import { useSourceDetailsSlice } from '@/store/useSourceDetailsSlice/useSourceDetailsSlice';
 import { trackEvent } from '@/hooks/useGTM';
 import { useSourcesInView } from '@/hooks/useSourceData';
-import ButtonIcon from '@/components/atoms/ButtonIcon/ButtonIcon';
-import Select from '@/components/atoms/Select/Select';
 import SourcesList from '@/components/molecules/SourcesList/SourcesList';
 import { MapTypes } from '../Map/Map.types';
-import { getAnimationType } from '@/animations/framer';
-import styles from './Sources.module.scss';
 
 export type SortOption = 'time-desc' | 'time-published-desc' | 'emission-desc';
 
@@ -18,12 +23,10 @@ const sortSources = (sources: MapTypes.MapboxFeature[], sort: SortOption, isReve
     switch (sort) {
         case 'time-desc': {
             sources.sort((a, b) => {
-                // Revisit
                 const dateMinA = a.properties.timestamp_min ?? '';
                 const dateMaxA = a.properties.timestamp_max ?? '';
                 const dateMinB = b.properties.timestamp_min ?? '';
                 const dateMaxB = b.properties.timestamp_max ?? '';
-                // Unique keys are necessary for consistent sorting
                 const aSortKey = isReversed ? `${dateMinA}-${a.id}` : `${dateMaxA}-${a.id}`;
                 const bSortKey = isReversed ? `${dateMinB}-${b.id}` : `${dateMaxB}-${b.id}`;
 
@@ -37,7 +40,6 @@ const sortSources = (sources: MapTypes.MapboxFeature[], sort: SortOption, isReve
                 const publishedDateMaxA = a.properties.published_at_max ?? '';
                 const publishedDateMinB = b.properties.published_at_min ?? '';
                 const publishedDateMaxB = b.properties.published_at_max ?? '';
-                // Unique keys are necessary for consistent sorting
                 const aSortKey = isReversed ? `${publishedDateMinA}-${a.id}` : `${publishedDateMaxA}-${a.id}`;
                 const bSortKey = isReversed ? `${publishedDateMinB}-${b.id}` : `${publishedDateMaxB}-${b.id}`;
 
@@ -53,7 +55,6 @@ const sortSources = (sources: MapTypes.MapboxFeature[], sort: SortOption, isReve
                 const isAValid = aSortKey !== null && aSortKey !== 0;
                 const isBValid = bSortKey !== null && bSortKey !== 0;
 
-                // Sort no-shows always at the bottom
                 if (!isAValid && !isBValid) return 0;
                 if (!isAValid) return 1;
                 if (!isBValid) return -1;
@@ -88,13 +89,11 @@ const sortOptions: { value: SortOption; label: string }[] = [
 const Sources = () => {
     const { setRightPanel } = usePanelActions();
     const setIsUserClosed = useSourceDetailsSlice(state => state.setIsUserClosed);
-    const animationVariant = getAnimationType('right');
 
     const [sort, setSort] = useState<SortOption>('time-desc');
     const [isReversed, setIsReversed] = useState<boolean>(false);
 
     const { data: sources, isLoading } = useSourcesInView();
-    // Warning: This sorts in place
     const listItems = sortSources(sources?.features ?? [], sort, isReversed);
 
     const onClose = () => {
@@ -103,57 +102,77 @@ const Sources = () => {
     };
 
     return (
-        <motion.div className={styles.wrapper} {...animationVariant}>
-            <div className={styles.header}>
-                <span>Sources</span>
+        <Card className='pointer-events-auto fixed bottom-20 right-14 top-[7.5rem] z-20 flex w-[348px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden'>
+            <div className='flex items-center justify-between border-b border-border/80 px-4 py-3'>
+                <span className='text-xs font-semibold tracking-tight text-foreground'>Sources</span>
 
-                <ButtonIcon
-                    className={styles.closer}
-                    icon='closer-big'
-                    ariaLabel='Close Sources'
+                <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon'
+                    aria-label='Close Sources'
                     onClick={onClose}
-                    options={{
-                        transparent: true
-                    }}
-                />
+                    className='h-7 w-7 text-muted-foreground hover:text-foreground'
+                >
+                    <X className='h-3.5 w-3.5' aria-hidden='true' />
+                </Button>
             </div>
-            <div className={styles.filters}>
+
+            <div className='flex items-center gap-2 border-b border-border px-3 py-2'>
                 <Select
-                    label='Sort by'
-                    options={sortOptions}
-                    current={sort}
-                    onClick={value => {
+                    value={sort}
+                    onValueChange={value => {
                         trackEvent({
                             event: 'source',
                             event_name: 'source_sort',
-                            sortType: sortOptions.filter(item => item.value === value)[0].label,
+                            sortType: sortOptions.filter(item => item.value === value)[0]?.label ?? value,
                             sortOrder: 'DESC'
                         });
                         setSort(value as SortOption);
                     }}
-                    isReversed={isReversed}
-                    onReverse={() => {
+                >
+                    <SelectTrigger className='h-8 flex-1 text-xs'>
+                        <SelectValue placeholder='Sort by' />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {sortOptions.map(option => (
+                            <SelectItem key={option.value} value={option.value} className='text-xs'>
+                                {option.label}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+
+                <Button
+                    type='button'
+                    variant={isReversed ? 'secondary' : 'outline'}
+                    size='icon'
+                    aria-label='Reverse sort order'
+                    onClick={() => {
                         trackEvent({
                             event: 'source',
                             event_name: 'source_sort',
-                            sortType: sortOptions.filter(item => item.value === sort)[0].label,
+                            sortType: sortOptions.filter(item => item.value === sort)[0]?.label ?? sort,
                             sortOrder: isReversed ? 'DESC' : 'ASC'
                         });
                         setIsReversed(!isReversed);
                     }}
-                />
+                    className='h-8 w-8 shrink-0'
+                >
+                    <ArrowUpDown className='h-3.5 w-3.5' aria-hidden='true' />
+                </Button>
             </div>
-            <SourcesList sorting={sort} isReversed={isReversed} sources={listItems} isLoading={isLoading} />
-        </motion.div>
+
+            <div className='relative min-h-0 flex-1 overflow-hidden [&>div]:h-full'>
+                <SourcesList sorting={sort} isReversed={isReversed} sources={listItems} isLoading={isLoading} />
+            </div>
+        </Card>
     );
 };
 
-/*
- * TODO: clean this up, moved this out to kill this component when not visible, framer has to be OUTSIDE
- */
-
 function SourcesWrapper() {
-    return <AnimatePresence>{useRightPanel() === 'sources' && <Sources />}</AnimatePresence>;
+    if (useRightPanel() !== 'sources') return null;
+    return <Sources />;
 }
 
 export default memo(SourcesWrapper);

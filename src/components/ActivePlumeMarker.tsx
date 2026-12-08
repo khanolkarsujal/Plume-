@@ -20,7 +20,7 @@ export const ActivePlumeMarker = ({ plumeUuid }: ActivePlumeMarkerProps) => {
     const { data: selectedSourceData } = useSourceByNameData(currentSourceId ?? null);
 
     const plumePoint = useMemo(() => {
-        if (selectedSourceData === undefined) return undefined;
+        if (!selectedSourceData || !Array.isArray(selectedSourceData.plumes)) return undefined;
         const plume = selectedSourceData.plumes.find(plume => plume.id === plumeUuid);
         if (plume === undefined) return undefined;
 

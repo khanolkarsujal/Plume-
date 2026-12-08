@@ -2,8 +2,9 @@
 @import 'variables/easings';
 
 .button {
-    background-color: var(--color-accent-blue);
-    color: var(--color-white);
+    background-color: #DCEFE6;
+    color: #1E293B;
+    border: 1px solid #A9CDBD;
     text-align: center;
     font-weight: 700;
     position: relative;
@@ -15,7 +16,7 @@
     border-radius: vw($border-radius);
 
     @include hover {
-        background-color: var(--color-blue-dark);
+        background-color: #CDE5DA;
     }
 }
 

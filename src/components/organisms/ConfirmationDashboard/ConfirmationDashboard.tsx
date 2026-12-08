@@ -5,6 +5,9 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import type { SourceDataTypes } from "@/types/api/source.types";
 import type {
   InvestigationRunResponse,
@@ -470,218 +473,361 @@ export const ConfirmationDashboard = () => {
           </span>
         </div>
 
-        {/* SECTION 01 — SELECTED PLUME */}
-        <section
-          className={styles.section}
-          aria-labelledby="selected-plume-heading"
-        >
-          <div
-            className={styles.sectionHeader}
-            style={{ borderBottom: "none", paddingBottom: 0 }}
-          >
-            <h2
-              id="selected-plume-heading"
-              className={styles.sectionTitle}
-              style={{ fontSize: 15, fontWeight: 700 }}
+        {/* UNIFIED WORKSTATION — 01 SELECTED PLUME + 02 SUPPORTING SATELLITE EVIDENCE */}
+        {(() => {
+          const matchedSourcesCount = sourceList.filter(
+            (s) => s.status === "Match found",
+          ).length;
+          const primarySource =
+            sourceList.find((s) => s.status === "Match found") ??
+            sourceList[0] ??
+            null;
+          const primaryMatch =
+            allMatches.find((m) => Boolean(m.previewImageUrl)) ??
+            allMatches[0] ??
+            null;
+          const additionalSources = primarySource
+            ? sourceList.filter((s) => s.sourceKey !== primarySource.sourceKey)
+            : [
+                {
+                  sourceKey: "nasa_emit" as const,
+                  title: "NASA EMIT",
+                  status: null,
+                  statusReason: "Querying archive",
+                },
+                {
+                  sourceKey: "unep_mars" as const,
+                  title: "UNEP MARS",
+                  status: null,
+                  statusReason: "Querying archive",
+                },
+                {
+                  sourceKey: "cm_historical" as const,
+                  title: "Carbon Mapper",
+                  status: null,
+                  statusReason: "Querying archive",
+                },
+              ];
+
+          const getReadableStatus = (
+            status: SourceInvestigationStatus | null,
+          ) => {
+            if (!status) return isRunning ? "Checking" : "Waiting";
+            if (status === "Match found") return "Checked · Confirmed";
+            if (status === "No matching observation") return "Checked · No match";
+            return "Not sure";
+          };
+
+          return (
+            <Card
+              aria-labelledby="selected-plume-heading"
+              className="w-full rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
             >
-              01 — Selected plume
-            </h2>
-          </div>
+              {/* Top Workstation Header */}
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+                <div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    Investigation / Stage 02
+                  </div>
+                  <h2
+                    id="selected-plume-heading"
+                    className="mt-0.5 text-base font-semibold text-slate-900"
+                  >
+                    Satellite evidence assessment
+                  </h2>
+                </div>
+                <span
+                  className={classNames(
+                    "inline-flex items-center rounded-md px-2.5 py-1 text-xs font-medium",
+                    investigationResult && matchedSourcesCount > 0
+                      ? "border border-[#A9CDBD] bg-[#DCEFE6] text-[#1E293B]"
+                      : runError
+                        ? "border border-red-200 bg-red-50 text-red-700"
+                        : isRunning
+                          ? "bg-[#D95F18]/10 text-[#9A3D09]"
+                          : "border border-slate-200 bg-slate-100 text-slate-700",
+                  )}
+                >
+                  {investigationResult
+                    ? `${matchedSourcesCount} source${matchedSourcesCount === 1 ? "" : "s"} matched`
+                    : runError
+                      ? "Verification error"
+                      : isRunning
+                        ? "Checking archives"
+                        : "Ready"}
+                </span>
+              </div>
 
-          {selectedPlume.plumePng && (
-            <div
-              style={{
-                width: "100%",
-                height: 380,
-                borderRadius: 6,
-                overflow: "hidden",
-                background: "#0f172a",
-                position: "relative",
-              }}
-            >
-              <img
-                src={selectedPlume.plumePng}
-                alt={`Plume ${selectedPlume.plumeId}`}
-                style={{ width: "100%", height: "100%", objectFit: "cover" }}
-              />
-            </div>
-          )}
+              {/* 50/50 Unified Two-Panel Grid */}
+              <div className="flex w-full flex-col gap-6 md:flex-row md:items-stretch">
+                {/* LEFT PANEL: 01 / SELECTED PLUME */}
+                <section
+                  aria-label="Selected plume"
+                  className="flex w-full min-w-0 flex-col md:w-1/2"
+                >
+                  <div className="mb-2.5 flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      01 / Selected plume
+                    </span>
+                    <span className="inline-flex items-center rounded-md bg-[#D95F18]/10 px-2 py-0.5 text-[11px] font-medium text-[#9A3D09]">
+                      Selected
+                    </span>
+                  </div>
 
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: 10,
-              marginTop: 4,
-            }}
-          >
-            <span
-              className={classNames(styles.mono, styles.sectionTitle)}
-              style={{ fontSize: 15 }}
-            >
-              {selectedPlume.plumeId}
-            </span>
-            <span
-              className={classNames(styles.statusTag, styles.statusUnavailable)}
-              style={{
-                background: "#ffedd5",
-                color: "#c2410c",
-                borderColor: "#fdba74",
-              }}
-            >
-              Under investigation
-            </span>
-          </div>
+                  <div className="aspect-[5/3] w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-950">
+                    {selectedPlume.plumePng ? (
+                      <img
+                        src={selectedPlume.plumePng}
+                        alt={`Plume ${selectedPlume.plumeId}`}
+                        className="block h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center bg-[#F8FAFC] text-xs text-slate-500">
+                        Satellite plume raster not available
+                      </div>
+                    )}
+                  </div>
 
-          <div className={styles.summaryGrid}>
-            <div className={styles.summaryCell}>
-              <span className={styles.metricLabel}>Emission estimate</span>
-              <span className={classNames(styles.metricValue, styles.mono)}>
-                {selectedPlume.emissionRateKgHr !== null
-                  ? `${Math.round(selectedPlume.emissionRateKgHr).toLocaleString()} kg/hr`
-                  : "Not quantified"}
-              </span>
-            </div>
+                  <div className="mt-4 border-b border-slate-100 pb-3.5">
+                    <div className="text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+                      {selectedPlume.emissionRateKgHr !== null
+                        ? Math.round(
+                            selectedPlume.emissionRateKgHr,
+                          ).toLocaleString()
+                        : "Not quantified"}
+                    </div>
+                    <div className="mt-0.5 text-xs text-slate-500">
+                      kg/hr · Estimated emissions
+                    </div>
+                  </div>
 
-            <div className={styles.summaryCell}>
-              <span className={styles.metricLabel}>Detection date</span>
-              <span className={classNames(styles.metricValue, styles.mono)}>
-                {formatUtc(selectedPlume.timestamp)}
-              </span>
-            </div>
+                  <div className="mt-3.5 flex flex-1 flex-col justify-between gap-3">
+                    <div className="space-y-3">
+                      <div>
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                          Plume identifier
+                        </div>
+                        <div className="mt-0.5 break-all font-mono text-xs font-medium text-slate-900">
+                          {selectedPlume.plumeId}
+                        </div>
+                      </div>
 
-            <div className={styles.summaryCell}>
-              <span className={styles.metricLabel}>Latitude</span>
-              <span className={classNames(styles.metricValue, styles.mono)}>
-                {selectedPlume.latitude.toFixed(5)}°
-              </span>
-            </div>
+                      <div className="flex flex-wrap gap-6">
+                        <div>
+                          <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                            Detected
+                          </div>
+                          <div className="mt-0.5 font-mono text-xs font-medium text-slate-900 tabular-nums">
+                            {formatUtc(selectedPlume.timestamp)}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                            Status
+                          </div>
+                          <div className="mt-0.5 text-xs font-medium text-slate-900">
+                            {investigationResult
+                              ? "Checked"
+                              : runError
+                                ? "Error"
+                                : "Investigating"}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
 
-            <div className={styles.summaryCell}>
-              <span className={styles.metricLabel}>Longitude</span>
-              <span className={classNames(styles.metricValue, styles.mono)}>
-                {selectedPlume.longitude.toFixed(5)}°
-              </span>
-            </div>
-          </div>
-        </section>
+                    <div className="space-y-1.5 border-t border-slate-100 pt-3">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                          Lat
+                        </span>
+                        <span className="font-mono font-medium text-slate-900 tabular-nums">
+                          {selectedPlume.latitude.toFixed(5)}°
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                          Lon
+                        </span>
+                        <span className="font-mono font-medium text-slate-900 tabular-nums">
+                          {selectedPlume.longitude.toFixed(5)}°
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </section>
 
-        {isRunning && !investigationResult && (
-          <div className={styles.loadingBanner}>
-            <span>
-              Querying NASA EMIT v2, UNEP MARS archive, and Carbon Mapper
-              historical catalog...
-            </span>
-          </div>
-        )}
+                {/* RIGHT PANEL: 02 / SUPPORTING SATELLITE EVIDENCE */}
+                <section
+                  aria-labelledby="source-status-heading"
+                  className="flex w-full min-w-0 flex-col border-t border-slate-100 pt-6 md:w-1/2 md:border-l md:border-t-0 md:pl-6 md:pt-0"
+                >
+                  <div className="mb-2.5 flex items-center justify-between gap-2">
+                    <h2
+                      id="source-status-heading"
+                      className="text-[11px] font-semibold uppercase tracking-wider text-slate-500"
+                    >
+                      02 / Supporting satellite evidence
+                    </h2>
+                    <span
+                      className={classNames(
+                        "inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium",
+                        primarySource?.status === "Match found"
+                          ? "border border-[#A9CDBD] bg-[#DCEFE6] text-[#1E293B]"
+                          : primarySource?.status === "No matching observation"
+                            ? "border border-slate-200 bg-slate-100 text-slate-700"
+                            : "bg-[#D95F18]/10 text-[#9A3D09]",
+                      )}
+                    >
+                      {primarySource?.status === "Match found"
+                        ? "Matched"
+                        : primarySource?.status === "No matching observation"
+                          ? "No match"
+                          : isRunning && !investigationResult
+                            ? "Checking"
+                            : "Not sure"}
+                    </span>
+                  </div>
+
+                  <div className="aspect-[5/3] w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-950">
+                    {primaryMatch?.previewImageUrl ? (
+                      <img
+                        src={primaryMatch.previewImageUrl}
+                        alt={`${primaryMatch.sourceLabel} supporting observation`}
+                        className="block h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center bg-[#F8FAFC] px-4 text-center text-xs text-slate-500">
+                        {isRunning && !investigationResult
+                          ? "Querying independent satellite archives..."
+                          : "No independent satellite preview image available"}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="mt-4 border-b border-slate-100 pb-3.5">
+                    <div className="truncate text-2xl font-bold tracking-tight text-slate-900">
+                      {primaryMatch?.sourceLabel ??
+                        primarySource?.title ??
+                        "Satellite archives"}
+                    </div>
+                    <div className="mt-0.5 truncate text-xs text-slate-500">
+                      {primaryMatch
+                        ? "Independent satellite observation"
+                        : primarySource?.statusReason ??
+                          "Checking NASA EMIT, UNEP MARS, and Carbon Mapper"}
+                    </div>
+                  </div>
+
+                  <div className="mt-3.5 flex flex-1 flex-col justify-between gap-3">
+                    <div className="space-y-3">
+                      <div>
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                          Dataset
+                        </div>
+                        <div className="mt-0.5 break-all font-mono text-xs font-medium text-slate-900">
+                          {primaryMatch?.sceneOrTileId ??
+                            primaryMatch?.instrument ??
+                            (isRunning && !investigationResult
+                              ? "Querying..."
+                              : "Not provided")}
+                        </div>
+                      </div>
+
+                      <div
+                        className={classNames(
+                          "rounded-lg border px-3 py-2.5",
+                          primarySource?.status === "Match found"
+                            ? "border-[#A9CDBD] bg-[#DCEFE6]/75"
+                            : "border-slate-200 bg-[#F8FAFC]",
+                        )}
+                      >
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-600">
+                          Spatial alignment
+                        </div>
+                        <div className="mt-0.5 text-xs font-semibold text-slate-900">
+                          {primarySource?.status === "Match found"
+                            ? "Observation matched"
+                            : isRunning && !investigationResult
+                              ? "Checking spatial alignment"
+                              : primarySource?.status ?? "No observation matched"}
+                        </div>
+                        <div className="mt-0.5 text-[11px] text-slate-600">
+                          {primaryMatch
+                            ? `${primaryMatch.distanceKm.toFixed(2)} km from selected plume (within ${investigationResult?.searchRadiusKm ?? searchRadiusKm} km radius)`
+                            : primarySource?.statusReason ??
+                              `Checking within ${searchRadiusKm} km search radius`}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5 border-t border-slate-100 pt-3">
+                      <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                        Additional sources
+                      </div>
+                      {additionalSources.map((src) => (
+                        <div
+                          key={src.sourceKey}
+                          className="flex items-center justify-between gap-2 text-xs"
+                        >
+                          <span className="font-medium text-slate-800">
+                            {src.title}
+                          </span>
+                          <span className="text-slate-500">
+                            {getReadableStatus(src.status)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </Card>
+          );
+        })()}
 
         {runError && (
           <div className={styles.errorBanner} role="alert">
             <span>Investigation failed: {runError}</span>
-            <button
+            <Button
               type="button"
-              className={styles.btnSecondary}
+              variant="secondary"
+              size="sm"
               onClick={() =>
                 executeInvestigation(selectedPlume, searchRadiusKm)
               }
             >
               Retry
-            </button>
+            </Button>
           </div>
         )}
 
         {investigationResult && (
           <>
-            {/* SECTION 02 — SUPPORTING SATELLITE EVIDENCE */}
-            <section
-              className={styles.section}
-              aria-labelledby="source-status-heading"
-            >
-              <div
-                className={styles.sectionHeader}
-                style={{ borderBottom: "none", paddingBottom: 0 }}
-              >
-                <div>
-                  <h2
-                    id="source-status-heading"
-                    className={styles.sectionTitle}
-                    style={{ fontSize: 15, fontWeight: 700 }}
-                  >
-                    02 — Supporting satellite evidence
-                  </h2>
-                  <p className={styles.subText}>
-                    Observations found near the selected plume.
-                  </p>
-                </div>
-              </div>
-
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: 10 }}
-              >
-                {sourceList.map((src) => (
-                  <div
-                    key={src.sourceKey}
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      padding: "12px 16px",
-                      border: "1px solid #e2e8f0",
-                      borderRadius: 6,
-                      background: "#ffffff",
-                      flexWrap: "wrap",
-                      gap: 10,
-                    }}
-                  >
-                    <div>
-                      <div
-                        style={{
-                          fontWeight: 700,
-                          fontSize: 14,
-                          color: "#0f172a",
-                        }}
-                      >
-                        {src.title}
-                      </div>
-                      <div
-                        style={{ fontSize: 12, color: "#475569", marginTop: 2 }}
-                      >
-                        {src.statusReason}
-                      </div>
-                    </div>
-                    <span
-                      className={classNames(
-                        styles.statusTag,
-                        getStatusClass(src.status),
-                      )}
-                    >
-                      {src.status}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </section>
 
             {/* SECTION 03 — OBSERVATION COMPARISON MAP */}
-            <section
-              className={styles.section}
+            <Card
               aria-labelledby="comparison-map-heading"
+              className="w-full rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
             >
-              <div
-                className={styles.sectionHeader}
-                style={{ borderBottom: "none", paddingBottom: 0 }}
-              >
+              <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
                 <div>
                   <h2
                     id="comparison-map-heading"
-                    className={styles.sectionTitle}
-                    style={{ fontSize: 15, fontWeight: 700 }}
+                    className="text-sm font-semibold text-slate-900"
                   >
                     03 — Observation comparison map
                   </h2>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Compare satellite observations and historical plume records
+                  </p>
                 </div>
+                <Badge
+                  variant="outline"
+                  className="rounded-md border-[#A9CDBD] bg-[#DCEFE6] px-2.5 py-0.5 text-[11px] font-medium text-[#1E293B]"
+                >
+                  Comparison view
+                </Badge>
               </div>
 
               <ComparisonMap
@@ -697,263 +843,249 @@ export const ConfirmationDashboard = () => {
                   setHighlightedObsId(obs ? obs.id : null)
                 }
               />
-            </section>
 
-            {/* SECTION 04 — INVESTIGATION CONCLUSION */}
-            <section
-              className={styles.section}
-              aria-labelledby="conclusion-heading"
-            >
-              <div
-                className={styles.sectionHeader}
-                style={{ borderBottom: "none", paddingBottom: 0 }}
-              >
-                <div>
-                  <h2
-                    id="conclusion-heading"
-                    className={styles.sectionTitle}
-                    style={{ fontSize: 15, fontWeight: 700 }}
-                  >
-                    04 — Investigation conclusion
-                  </h2>
-                </div>
+              <div className="mt-4 rounded-lg border border-slate-200 bg-[#F8FAFC] p-3.5">
+                {(() => {
+                  const outcome = investigationResult.conclusion.outcome;
+                  const hasSupportingEvidence =
+                    outcome !== "No matching observation found." &&
+                    outcome !== "Insufficient data for comparison.";
+                  const conclusionBadgeLabel =
+                    outcome === "No matching observation found."
+                      ? "No supporting evidence"
+                      : outcome === "Insufficient data for comparison."
+                        ? "Insufficient data"
+                        : "Supporting evidence found";
+
+                  return (
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                            Investigation conclusion
+                          </span>
+                          <Badge
+                            variant="outline"
+                            className={classNames(
+                              "rounded-md px-2.5 py-0.5 text-[11px] font-medium",
+                              hasSupportingEvidence
+                                ? "border-[#A9CDBD] bg-[#DCEFE6] text-[#1E293B]"
+                                : "border-slate-200 bg-white text-slate-700",
+                            )}
+                          >
+                            {conclusionBadgeLabel}
+                          </Badge>
+                        </div>
+                        <p className="text-xs leading-relaxed text-slate-700">
+                          {investigationResult.conclusion.explanation}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
 
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span
-                  className={classNames(styles.statusTag, styles.statusMatch)}
-                >
-                  Supporting evidence found
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs text-slate-500">
+                <span className="tabular-nums">
+                  4 comparison sources · {1 + allMatches.length} observation
+                  {1 + allMatches.length === 1 ? "" : "s"} in view
                 </span>
+                <span>Radius: {investigationResult.searchRadiusKm} km</span>
               </div>
+            </Card>
 
-              <p
-                className={styles.sourceReason}
-                style={{ fontSize: 14, color: "#0f172a" }}
-              >
-                {investigationResult.conclusion.explanation}
-              </p>
-            </section>
-
-            {/* SECTION 05 — INSPECTION DECISION */}
-            <section
-              className={styles.section}
+            {/* SECTION 04 — INSPECTION DECISION */}
+            <Card
               aria-labelledby="decision-heading"
+              className="w-full rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
             >
-              <div
-                className={styles.sectionHeader}
-                style={{ borderBottom: "none", paddingBottom: 0 }}
-              >
+              <div className="mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
                 <div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    Investigation / Stage 04
+                  </div>
                   <h2
                     id="decision-heading"
-                    className={styles.sectionTitle}
-                    style={{ fontSize: 15, fontWeight: 700 }}
+                    className="mt-0.5 text-sm font-semibold text-slate-900"
                   >
-                    05 — Inspection decision
+                    04 — Inspection decision
                   </h2>
-                  <p className={styles.subText}>Choose the next action.</p>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Determine the next inspection action and record its outcome.
+                  </p>
+                </div>
+                <Badge
+                  variant="outline"
+                  className="rounded-md border-[#D95F18]/25 bg-[#D95F18]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#D95F18]"
+                >
+                  Awaiting decision
+                </Badge>
+              </div>
+
+              <div className="flex w-full flex-col gap-6 md:flex-row md:items-stretch">
+                {/* LEFT COLUMN — Inspection Action */}
+                <div className="flex w-full flex-col md:w-1/2">
+                  <div className="mb-3">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      01 / Inspection action
+                    </div>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      Choose the next action.
+                    </p>
+                  </div>
+
+                  <div
+                    role="radiogroup"
+                    aria-label="Inspection action"
+                    className="flex flex-1 flex-col justify-between gap-2.5"
+                  >
+                    {(
+                      [
+                        {
+                          value: "send_team",
+                          title: "Send inspection team",
+                          description: "Investigate the location on site.",
+                          recommended: true,
+                        },
+                        {
+                          value: "remote_check",
+                          title: "Remote check only",
+                          description:
+                            "Verify via operator telemetry without dispatching field staff.",
+                          recommended: false,
+                        },
+                        {
+                          value: "no_action",
+                          title: "No immediate action",
+                          description:
+                            "Archive event as false positive or non-actionable anomaly.",
+                          recommended: false,
+                        },
+                      ] as const
+                    ).map((option) => {
+                      const isSelected = selectedDecision === option.value;
+                      return (
+                        <label
+                          key={option.value}
+                          className={classNames(
+                            "flex min-h-[68px] cursor-pointer flex-col justify-center rounded-lg border border-solid px-4 py-3 transition-colors duration-150",
+                            isSelected
+                              ? "border-[#D95F18] bg-[#D95F18]/[0.04] ring-1 ring-[#D95F18]/20"
+                              : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70",
+                          )}
+                        >
+                          <input
+                            type="radio"
+                            name="inspectionDecision"
+                            value={option.value}
+                            checked={isSelected}
+                            onChange={() => setSelectedDecision(option.value)}
+                            className="sr-only"
+                          />
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold text-slate-900">
+                              {option.title}
+                            </span>
+                            {option.recommended && (
+                              <span className="shrink-0 rounded-md border border-[#D95F18]/25 bg-[#D95F18]/10 px-2 py-0.5 text-[10px] font-medium text-[#D95F18]">
+                                Recommended
+                              </span>
+                            )}
+                          </div>
+                          <span className="mt-1 text-[11px] leading-snug text-slate-600">
+                            {option.description}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* RIGHT COLUMN — Field Confirmation (2x2 Grid) */}
+                <div className="flex w-full flex-col md:w-1/2">
+                  <div className="mb-3">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      02 / Field confirmation
+                    </div>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      Record the physical inspection result.
+                    </p>
+                  </div>
+
+                  <div
+                    role="radiogroup"
+                    aria-label="Field confirmation result"
+                    className="flex flex-1 flex-wrap gap-2.5"
+                  >
+                    {(
+                      [
+                        {
+                          outcome: "Confirmed active leak" as ConfirmationOutcome,
+                          description: "Leak observed on site.",
+                        },
+                        {
+                          outcome:
+                            "Not active at the time of the visit" as ConfirmationOutcome,
+                          description: "No active emission during visit.",
+                        },
+                        {
+                          outcome: "False positive" as ConfirmationOutcome,
+                          description: "No valid leak detected.",
+                        },
+                        {
+                          outcome: "Unable to determine" as ConfirmationOutcome,
+                          description: "Insufficient field evidence.",
+                        },
+                      ] as const
+                    ).map(({ outcome, description }) => {
+                      const isSelected = confirmationOutcome === outcome;
+                      return (
+                        <label
+                          key={outcome}
+                          className={classNames(
+                            "flex min-h-[100px] w-full cursor-pointer flex-col justify-center rounded-lg border border-solid px-4 py-3 transition-colors duration-150 sm:w-[calc(50%-5px)]",
+                            isSelected
+                              ? "border-[#A9CDBD] bg-[#DCEFE6]/65 ring-1 ring-[#A9CDBD]"
+                              : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70",
+                          )}
+                        >
+                          <input
+                            type="radio"
+                            name="confirmationOutcome"
+                            value={outcome}
+                            checked={isSelected}
+                            onChange={() => setConfirmationOutcome(outcome)}
+                            className="sr-only"
+                          />
+                          <span className="text-xs font-semibold leading-snug text-slate-900">
+                            {outcome}
+                          </span>
+                          <span className="mt-1 text-[11px] leading-snug text-slate-600">
+                            {description}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: 10 }}
-              >
-                <label
-                  style={{
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: 12,
-                    padding: "14px 16px",
-                    border: `2px solid ${selectedDecision === "send_team" ? "#1d4ed8" : "#e2e8f0"}`,
-                    borderRadius: 6,
-                    background:
-                      selectedDecision === "send_team" ? "#f8fafc" : "#ffffff",
-                    cursor: "pointer",
-                  }}
-                  onClick={() => setSelectedDecision("send_team")}
-                >
-                  <input
-                    type="radio"
-                    name="inspectionDecision"
-                    checked={selectedDecision === "send_team"}
-                    onChange={() => setSelectedDecision("send_team")}
-                    style={{ marginTop: 3 }}
-                  />
-                  <div>
-                    <div
-                      style={{
-                        fontWeight: 700,
-                        fontSize: 14,
-                        color: "#0f172a",
-                      }}
-                    >
-                      Send inspection team
-                    </div>
-                    <div
-                      style={{ fontSize: 12, color: "#475569", marginTop: 2 }}
-                    >
-                      Recommended: investigate the location on site.
-                    </div>
-                  </div>
-                </label>
-
-                <label
-                  style={{
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: 12,
-                    padding: "14px 16px",
-                    border: `2px solid ${selectedDecision === "remote_check" ? "#1d4ed8" : "#e2e8f0"}`,
-                    borderRadius: 6,
-                    background:
-                      selectedDecision === "remote_check"
-                        ? "#f8fafc"
-                        : "#ffffff",
-                    cursor: "pointer",
-                  }}
-                  onClick={() => setSelectedDecision("remote_check")}
-                >
-                  <input
-                    type="radio"
-                    name="inspectionDecision"
-                    checked={selectedDecision === "remote_check"}
-                    onChange={() => setSelectedDecision("remote_check")}
-                    style={{ marginTop: 3 }}
-                  />
-                  <div>
-                    <div
-                      style={{
-                        fontWeight: 700,
-                        fontSize: 14,
-                        color: "#0f172a",
-                      }}
-                    >
-                      Remote check only
-                    </div>
-                    <div
-                      style={{ fontSize: 12, color: "#475569", marginTop: 2 }}
-                    >
-                      Verify via operator telemetry without dispatching field
-                      staff.
-                    </div>
-                  </div>
-                </label>
-
-                <label
-                  style={{
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: 12,
-                    padding: "14px 16px",
-                    border: `2px solid ${selectedDecision === "no_action" ? "#1d4ed8" : "#e2e8f0"}`,
-                    borderRadius: 6,
-                    background:
-                      selectedDecision === "no_action" ? "#f8fafc" : "#ffffff",
-                    cursor: "pointer",
-                  }}
-                  onClick={() => setSelectedDecision("no_action")}
-                >
-                  <input
-                    type="radio"
-                    name="inspectionDecision"
-                    checked={selectedDecision === "no_action"}
-                    onChange={() => setSelectedDecision("no_action")}
-                    style={{ marginTop: 3 }}
-                  />
-                  <div>
-                    <div
-                      style={{
-                        fontWeight: 700,
-                        fontSize: 14,
-                        color: "#0f172a",
-                      }}
-                    >
-                      No immediate action
-                    </div>
-                    <div
-                      style={{ fontSize: 12, color: "#475569", marginTop: 2 }}
-                    >
-                      Archive event as false positive or non-actionable anomaly.
-                    </div>
-                  </div>
-                </label>
-              </div>
-
-              <fieldset
-                style={{
-                  border: "1px solid #e2e8f0",
-                  borderRadius: 6,
-                  padding: 14,
-                  margin: 0,
-                }}
-              >
-                <legend
-                  style={{
-                    fontSize: 12,
-                    fontWeight: 700,
-                    color: "#334155",
-                    padding: "0 6px",
-                  }}
-                >
-                  Field confirmation result
-                </legend>
-                {(
-                  [
-                    "Confirmed active leak",
-                    "Not active at the time of the visit",
-                    "False positive",
-                    "Unable to determine",
-                  ] as ConfirmationOutcome[]
-                ).map((outcome) => (
-                  <label
-                    key={outcome}
-                    style={{
-                      display: "flex",
-                      gap: 8,
-                      alignItems: "center",
-                      minHeight: 36,
-                    }}
-                  >
-                    <input
-                      type="radio"
-                      name="confirmationOutcome"
-                      checked={confirmationOutcome === outcome}
-                      onChange={() => setConfirmationOutcome(outcome)}
-                    />
-                    <span style={{ fontSize: 13 }}>{outcome}</span>
-                  </label>
-                ))}
-              </fieldset>
-
-              <div style={{ marginTop: 8 }}>
-                <button
+              <div className="mt-5 space-y-3 border-t border-slate-100 pt-4">
+                <Button
                   type="button"
-                  className={styles.btnPrimary}
-                  style={{
-                    width: "100%",
-                    padding: "12px",
-                    fontSize: 14,
-                    textAlign: "center",
-                  }}
+                  variant="secondary"
+                  className="h-10 w-full rounded-lg border border-[#A9CDBD] bg-[#DCEFE6] text-xs font-semibold text-[#1E293B] shadow-none transition-colors hover:bg-[#CBE5D9] active:bg-[#BBDACA]"
                   onClick={handleContinueToRepair}
                   disabled={isRunning}
                 >
                   Save confirmation and continue
-                </button>
-              </div>
+                </Button>
 
-              <p
-                style={{
-                  margin: "4px 0 0",
-                  fontSize: 11,
-                  color: "#64748b",
-                  lineHeight: 1.45,
-                }}
-              >
-                {investigationResult.conclusion.groundInspectionDisclaimer}
-              </p>
-            </section>
+                <p className="text-xs leading-relaxed text-slate-500">
+                  {investigationResult.conclusion.groundInspectionDisclaimer}
+                </p>
+              </div>
+            </Card>
           </>
         )}
       </div>

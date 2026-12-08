@@ -1,12 +1,12 @@
-import classNames from 'classnames';
 import type { MouseEvent } from 'react';
 import { memo } from 'react';
 import type { IconName } from '@/components/atoms/Icon/Icon';
+import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/hooks/useGTM';
 import { type Props as TooltipProps } from '@/components/atoms/Tooltip/Tooltip';
+import { cn } from '@/lib/utils';
 import Icon from '../Icon/Icon';
 import Tooltip from '../Tooltip/Tooltip';
-import styles from './ButtonIcon.module.scss';
 
 type Props = {
     icon: IconName;
@@ -40,24 +40,6 @@ const ButtonIcon = ({
     className: propClassName,
     cyID
 }: Props) => {
-    const className = classNames(styles.button, {
-        [styles.isHidden]: options?.hidden,
-        [styles.isActive]: options?.active,
-        [styles.isBlue]: options?.blue,
-        [styles.isOpaque]: options?.opaque,
-        [styles.isTiny]: options?.tiny,
-        [`${propClassName}`]: propClassName
-    });
-
-    const bgClassName = classNames(styles.background, {
-        [styles.isActiveBg]: options?.active,
-        [styles.isBlueBg]: options?.blue,
-        [styles.isBlurBg]: options?.blur,
-        [styles.isOpaqueBg]: options?.opaque,
-        [styles.transparent]: options?.transparent,
-        [styles.border]: options?.border
-    });
-
     function onClickTracked(event: MouseEvent<HTMLButtonElement>) {
         onClick?.(event);
         trackEvent({
@@ -67,25 +49,32 @@ const ButtonIcon = ({
         });
     }
 
+    const variant = options?.active
+        ? 'secondary'
+        : options?.transparent
+          ? 'ghost'
+          : 'outline';
+
     return (
-        <button
-            // TODO: investigate if this does't break anything
+        <Button
             type='button'
+            variant={variant}
+            size={options?.tiny ? 'icon-sm' : 'icon'}
             aria-label={ariaLabel}
-            className={className}
+            className={cn(
+                'relative [&_svg]:h-4 [&_svg]:w-4',
+                options?.hidden && 'hidden',
+                propClassName
+            )}
             onClick={noTracking ? onClick : onClickTracked}
             disabled={disabled}
             data-cy-id={cyID}
         >
-            {!options?.transparent && <span className={classNames('button_bg', bgClassName)} />}
-            <span className={styles.content}>
-                <span className='sr-only'>{ariaLabel}</span>
-                <Icon icon={icon} />
-            </span>
+            <span className='sr-only'>{ariaLabel}</span>
+            <Icon icon={icon} />
             {tooltip && <Tooltip text={tooltip.text} position={tooltip.position} inline />}
-        </button>
+        </Button>
     );
 };
 
 export default memo(ButtonIcon);
-// TODO: investigate suspected useless memoization

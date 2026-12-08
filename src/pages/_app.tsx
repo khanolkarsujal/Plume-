@@ -7,6 +7,7 @@ import type { AppProps } from 'next/app';
 import useGTM from '@/hooks/useGTM';
 import fonts from '@/utils/fonts';
 import '@/utils/plugins';
+import '@/styles/globals.css';
 import '@/styles/main.scss';
 
 export type NextPageWithLayout<P = object, IP = P> = NextPage<P, IP> & {
@@ -24,6 +25,8 @@ export default function App({ Component, pageProps }: AppPropsWithLayout) {
 
     useEffect(() => {
         document.body.style.display = 'block';
+        document.documentElement.classList.add(fonts.Inter.variable);
+        document.body.classList.add(fonts.Inter.className);
     }, []);
 
     return (
@@ -39,7 +42,7 @@ export default function App({ Component, pageProps }: AppPropsWithLayout) {
                 <meta name='theme-color' content='#ffffff' />
             </Head>
 
-            <div id='root' className={`${fonts.Graphik.variable} ${fonts.Inter.variable}`}>
+            <div id='root' className={`${fonts.Inter.className} ${fonts.Inter.variable}`}>
                 <main id='main'>{getLayout(<Component {...pageProps} />)}</main>
             </div>
         </QueryParamProvider>

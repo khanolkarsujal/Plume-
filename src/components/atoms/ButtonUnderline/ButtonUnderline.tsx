@@ -1,9 +1,9 @@
-import classNames from 'classnames';
 import type { ReactNode, MouseEvent } from 'react';
+import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/hooks/useGTM';
 import { type Props as TooltipProps } from '@/components/atoms/Tooltip/Tooltip';
+import { cn } from '@/lib/utils';
 import Tooltip from '../Tooltip/Tooltip';
-import styles from './ButtonUnderline.module.scss';
 
 type Props = {
     children: ReactNode;
@@ -23,7 +23,6 @@ type Props = {
 const ButtonUnderline = ({
     children,
     bold,
-    tabs,
     isActive,
     color,
     onClick,
@@ -34,15 +33,6 @@ const ButtonUnderline = ({
     trackingTitle,
     noTracking = false
 }: Props) => {
-    const className = classNames(
-        styles.button,
-        { [styles.black]: color === 'black' },
-        { [styles.bold]: bold },
-        { [styles.tabs]: tabs },
-        { [styles.isActive]: isActive },
-        propClassName
-    );
-
     const trackingTitleWithFallback =
         trackingTitle ||
         ariaLabel ||
@@ -60,16 +50,23 @@ const ButtonUnderline = ({
     }
 
     return (
-        <button
-            className={className}
+        <Button
+            variant={isActive ? 'secondary' : 'ghost'}
+            size='sm'
+            className={cn(
+                'relative',
+                bold && 'font-semibold',
+                color === 'black' ? 'text-slate-900' : 'text-[#374151]',
+                propClassName
+            )}
+            aria-label={ariaLabel}
             onClick={noTracking ? onClick : onClickTracked}
             type='button'
-            style={{ gridArea }}
+            style={gridArea ? { gridArea } : undefined}
         >
-            <span className={styles.text}>{children}</span>
-            <span className={styles.underline} />
-            {tooltip && <Tooltip text={tooltip.text} position='top' inline />}
-        </button>
+            {children}
+            {tooltip && <Tooltip text={tooltip.text} position={tooltip.position} inline />}
+        </Button>
     );
 };
 

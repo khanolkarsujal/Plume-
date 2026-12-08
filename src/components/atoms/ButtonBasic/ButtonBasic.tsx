@@ -1,7 +1,7 @@
-import classNames from 'classnames';
 import React, { MouseEvent, ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/hooks/useGTM';
-import styles from './ButtonBasic.module.scss';
+import { cn } from '@/lib/utils';
 
 interface Props {
     children: string | ReactNode;
@@ -20,8 +20,6 @@ export default function ButtonBasic({
     noTracking = false,
     className: propClassName
 }: Props) {
-    const className = classNames(styles.button, { [styles.isBlack]: color === 'black' }, propClassName);
-
     const trackingTitleWithFallback =
         trackingTitle ||
         (typeof children === 'string'
@@ -38,8 +36,17 @@ export default function ButtonBasic({
     }
 
     return (
-        <button className={className} onClick={noTracking ? onClick : onClickTracked} type='button'>
-            <span className={styles.text}>{children}</span>
-        </button>
+        <Button
+            variant='outline'
+            size='sm'
+            className={cn(
+                color === 'black' ? 'text-slate-900' : 'text-[#374151]',
+                propClassName
+            )}
+            onClick={noTracking ? onClick : onClickTracked}
+            type='button'
+        >
+            {children}
+        </Button>
     );
 }
