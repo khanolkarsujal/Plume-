@@ -345,7 +345,11 @@ export const ConfirmationDashboard = () => {
       isSimulated: false,
     };
 
-    if (!lifecycleRecord || lifecycleRecord.id !== selectedPlume.plumeId) {
+    if (
+      !lifecycleRecord ||
+      lifecycleRecord.id !== selectedPlume.plumeId ||
+      !lifecycleRecord.indication
+    ) {
       startIndication(indication);
     }
 
@@ -377,12 +381,16 @@ export const ConfirmationDashboard = () => {
       dataAvailabilityAndLimitations:
         investigationResult.dataAvailabilityAndLimitations,
     };
-    setRepairPayload(transferPayload);
+    try {
+      setRepairPayload(transferPayload);
+    } catch {
+      // Ignore sessionStorage quota errors so lifecycle navigation is never blocked.
+    }
 
     if (confirmationOutcome === "Confirmed active leak") {
-      router.push("/repair");
+      void router.push("/repair");
     } else {
-      router.push("/");
+      void router.push("/");
     }
   };
 
@@ -937,7 +945,7 @@ export const ConfirmationDashboard = () => {
                   <div
                     role="radiogroup"
                     aria-label="Inspection action"
-                    className="flex flex-1 flex-col justify-between gap-2.5"
+                    className="flex flex-1 flex-col gap-2.5"
                   >
                     {(
                       [
@@ -967,8 +975,9 @@ export const ConfirmationDashboard = () => {
                       return (
                         <label
                           key={option.value}
+                          onClick={() => setSelectedDecision(option.value)}
                           className={classNames(
-                            "flex min-h-[68px] cursor-pointer flex-col justify-center rounded-lg border border-solid px-4 py-3 transition-colors duration-150",
+                            "relative box-border flex min-h-[68px] flex-1 cursor-pointer flex-col justify-center rounded-lg border border-solid px-4 py-3 transition-colors duration-150",
                             isSelected
                               ? "border-[#D95F18] bg-[#D95F18]/[0.04] ring-1 ring-[#D95F18]/20"
                               : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70",
@@ -1015,7 +1024,7 @@ export const ConfirmationDashboard = () => {
                   <div
                     role="radiogroup"
                     aria-label="Field confirmation result"
-                    className="flex flex-1 flex-wrap gap-2.5"
+                    className={styles.fieldConfirmationGrid}
                   >
                     {(
                       [
@@ -1042,8 +1051,9 @@ export const ConfirmationDashboard = () => {
                       return (
                         <label
                           key={outcome}
+                          onClick={() => setConfirmationOutcome(outcome)}
                           className={classNames(
-                            "flex min-h-[100px] w-full cursor-pointer flex-col justify-center rounded-lg border border-solid px-4 py-3 transition-colors duration-150 sm:w-[calc(50%-5px)]",
+                            "relative box-border flex min-h-[100px] w-full cursor-pointer flex-col justify-center rounded-lg border border-solid px-4 py-3 transition-colors duration-150",
                             isSelected
                               ? "border-[#A9CDBD] bg-[#DCEFE6]/65 ring-1 ring-[#A9CDBD]"
                               : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70",

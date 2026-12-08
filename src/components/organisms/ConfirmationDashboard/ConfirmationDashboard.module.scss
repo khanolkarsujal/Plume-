@@ -463,7 +463,15 @@
   gap: 12px;
   padding-top: 6px;
 
-  @media (max-width: 900px) {
+  .fieldConfirmationGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  flex: 1;
+  align-content: stretch;
+}
+
+@media (max-width: 900px) {
     grid-template-columns: 1fr;
   }
 }
@@ -549,6 +557,14 @@
   flex-wrap: wrap;
 }
 
+.fieldConfirmationGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  flex: 1;
+  align-content: stretch;
+}
+
 @media (max-width: 900px) {
   .scrollHost {
     padding: 16px;
@@ -576,7 +592,8 @@
 
   .summaryGrid,
   .sourceMetaRow,
-  .evidenceGrid {
+  .evidenceGrid,
+  .fieldConfirmationGrid {
     grid-template-columns: 1fr;
   }
 
