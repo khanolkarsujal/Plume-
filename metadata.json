@@ -1,0 +1,6 @@
+{
+  "name": "Carbon Mapper Open Data Portal",
+  "description": "Explore global methane (CH4) and carbon dioxide (CO2) super-emitter plumes, sources, and satellite/airborne observations from Carbon Mapper.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,10 +1,59 @@
 # Progress Tracker
 
-Update this file after every meaningful implementation change.
+## Implementation Status Update — Dec 6, 2026
 
-## Current Phase
+This section supersedes the planning-only status below and records the implementation work completed on the `feature/reliable-methane-lifecycle` branch.
 
-- Planning and feasibility (Dec 3, 2026). No application code written yet. The build window is about Dec 5 to Dec 8.
+### Current Phase
+
+- **Active phase:** implementation and integration.
+- **Deadline:** Dec 11, 2026 at 3:30am IST.
+- **Stack in use:** Next.js 13 Pages Router, React 18, Express custom server, TypeScript, Zustand and Sass modules.
+- **Primary branch:** `feature/reliable-methane-lifecycle`, created from `nextjs-methane-workflow`.
+
+### Completed Implementation
+
+- Carbon Mapper public data is consumed through the Next.js/Express server proxy.
+- NASA EMIT, UNEP MARS and Carbon Mapper historical evidence are queried through `/api/investigate/run`.
+- Four workflow routes exist: `/`, `/confirmation`, `/repair` and `/validation`.
+- The lifecycle navigation shows current, completed and blocked stages.
+- Confirmation captures a field outcome and saves lifecycle confirmation state.
+- Repair captures equipment, defect, repair/deferral, safety acknowledgement, post-repair data and reviewer context.
+- Server-side AI guidance is implemented through `/api/ai/guidance` with schema validation.
+- Gemini credentials are server-side only and are not exposed through `NEXT_PUBLIC_*` variables.
+- Validation compares available ground evidence and derives one of `Verified`, `Partly verified`, `Not verified`, or `Needs data`.
+- Lifecycle records can be synchronized through `/api/lifecycle/:id` and are stored as JSON files under `.data/lifecycle`.
+- A server-side geocoding proxy avoids browser CORS calls to Photon.
+- The stage workflow has a compact responsive UI and one vertical scroll container.
+- `/validation` uses the modular lifecycle implementation based on `LifecycleRecord`.
+- Obsolete V2 Validation and legacy Repair/Validation stores removed or excluded from active use.
+- Workflow route metadata centralized in `src/lifecycle/workflow.ts`.
+- Lifecycle and investigation responses validate with Zod schemas before use.
+- Invented confirmation location removed; location now shows `Not provided` until source data provides it.
+- `npm run lint` and `npm run build` pass after complexity cleanup.
+
+### Known Incomplete Work
+
+- The original triage recommendation and editable-assumption screens are not fully implemented.
+- The cached snapshot/SQLite snapshot, reset script and seed set are incomplete or absent.
+- `/compare`, `/assumptions` and `/limitations` are missing.
+- Persistence should use a proper database or managed storage instead of `.data/lifecycle` alone.
+- Before/after export, printable report and full lifecycle export require final integration and testing.
+- A real test suite for lifecycle, triage, ingest and export has not been completed.
+- The feature list, architecture and UI context still require reconciliation with Next.js/Express.
+- Hosting, demo video, Devpost page and final submission materials remain pending.
+- UNEP licence and Carbon Mapper terms must be reviewed and recorded.
+
+### Immediate Next Unit
+
+1. Correct and complete lifecycle persistence and remove temporary legacy stores.
+2. Implement or explicitly cut triage assumptions/recommendations according to the time remaining.
+3. Add a unified lifecycle JSON export and complete validation export.
+4. Add `/limitations` and `/compare` only after the core flow is stable.
+5. Implement critical lifecycle and API tests.
+6. Reconcile the PRD and context documents with the actual Next.js implementation.
+
+---
 
 ## Current Goal
 
@@ -38,13 +87,24 @@ Update this file after every meaningful implementation change.
 
 ## Open Questions
 
-- **RESOLVED:** Project name and team name are Plume and Obsidian.
+### Resolved by implementation
+
+- Project framework: Next.js 13 + React 18 + Express custom server for the active branch.
+- Primary public source: Carbon Mapper API/proxy is operational.
+- The frontend and backend have a custom server route instead of the originally proposed Vite/FastAPI split.
+- Lifecycle storage exists through `/api/lifecycle/:id`; SQLite remains incomplete.
+- AI is server-side and Gemini credentials must stay outside browser variables.
+- Stage navigation and lifecycle guards are implemented.
+- Field confirmation, repair/deferral and validation routes exist.
+- UI scroll, responsive layout and stage navigation have been simplified.
+
+### Still open
+
 - **RESOLVED (pending the API test):** The primary data source is Carbon Mapper, with UNEP Eye on Methane as the backup.
 - Does the Carbon Mapper API need an account or key, and do its Terms of Use allow our use in a hackathon prototype? Test on Dec 4.
 - Is the UNEP data license really CC BY-NC-SA 4.0? Only a secondary source says so. Check the UNEP site.
 - Is the final MVP direction triage plus lifecycle tracking? The team was still choosing between indication triage, repair evidence and integration.
 - What is Hairon's role?
-- Which stack is final? The files propose Vite, React, TypeScript, Tailwind, FastAPI, Pydantic and SQLite.
 - Which map library and tile provider, and do their usage terms fit?
 - Where do the frontend and the FastAPI backend get hosted so judges can try it?
 - Which package manager and which frontend test runner?

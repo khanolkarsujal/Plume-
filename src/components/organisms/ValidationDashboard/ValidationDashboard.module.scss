@@ -1,0 +1,121 @@
+// Shares the Repair screen's layout and form styles; adds outcome and comparison styles.
+@import '../RepairDashboard/RepairDashboard.module';
+
+.outcome {
+    border-left-width: 6px;
+}
+
+.outcomeRow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.badge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+    background: #64748b;
+    white-space: nowrap;
+}
+
+.good {
+    border-left-color: #15803d;
+
+    .badge {
+        background: #15803d;
+    }
+}
+
+.warn {
+    border-left-color: #b45309;
+
+    .badge {
+        background: #b45309;
+    }
+}
+
+.bad {
+    border-left-color: #b91c1c;
+
+    .badge {
+        background: #b91c1c;
+    }
+
+    &.callout {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #7f1d1d;
+    }
+}
+
+.neutral {
+    border-left-color: #64748b;
+}
+
+.resultRow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+
+    > div {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 10px 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+    }
+}
+
+.notesList {
+    font-size: 12px;
+    color: #475569;
+}
+
+.photoCompare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.photoRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+
+    img {
+        width: 120px;
+        height: 90px;
+        object-fit: cover;
+        border-radius: 4px;
+        border: 1px solid #e2e8f0;
+    }
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.secondaryButton {
+    padding: 8px 14px;
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:disabled {
+        color: #94a3b8;
+        cursor: not-allowed;
+    }
+}
