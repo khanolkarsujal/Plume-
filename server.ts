@@ -110,6 +110,9 @@ async function startServer() {
     });
   });
 
+  let photonDownUntil = 0;
+  const geocodeCache = new Map<string, unknown>();
+
   server.get("/api/geocoding", async (req: Request, res: Response) => {
     const query = typeof req.query.q === "string" ? req.query.q.trim() : "";
     const lon =
@@ -119,17 +122,42 @@ async function startServer() {
     const limit =
       typeof req.query.limit === "string" ? Number(req.query.limit) : 5;
 
+    const cappedLimit = Math.min(Math.max(limit || 5, 1), 10);
+    const cacheKey = query
+      ? `q:${query.toLowerCase()}:${cappedLimit}`
+      : lon !== null && lat !== null && Number.isFinite(lon) && Number.isFinite(lat)
+        ? `rev:${lat.toFixed(3)},${lon.toFixed(3)}`
+        : "";
+
+    if (cacheKey && geocodeCache.has(cacheKey)) {
+      res.setHeader("Cache-Control", "public, max-age=300");
+      return res.status(200).json(geocodeCache.get(cacheKey));
+    }
+
+    const saveCache = (payload: unknown) => {
+      if (!cacheKey) return;
+      if (geocodeCache.size >= 1000) {
+        const firstKey = geocodeCache.keys().next().value;
+        if (firstKey !== undefined) geocodeCache.delete(firstKey);
+      }
+      geocodeCache.set(cacheKey, payload);
+    };
+
     let upstreamUrl: URL;
+    let nominatimUrl: URL;
     if (query) {
       if (query.length > 200) {
         return res.status(400).json({ error: "Location search is too long" });
       }
       upstreamUrl = new URL("https://photon.komoot.io/api/");
       upstreamUrl.searchParams.set("q", query);
-      upstreamUrl.searchParams.set(
-        "limit",
-        String(Math.min(Math.max(limit || 5, 1), 10)),
-      );
+      upstreamUrl.searchParams.set("limit", String(cappedLimit));
+
+      nominatimUrl = new URL("https://nominatim.openstreetmap.org/search");
+      nominatimUrl.searchParams.set("q", query);
+      nominatimUrl.searchParams.set("format", "jsonv2");
+      nominatimUrl.searchParams.set("addressdetails", "1");
+      nominatimUrl.searchParams.set("limit", String(cappedLimit));
     } else {
       if (
         lon === null ||
@@ -146,24 +174,165 @@ async function startServer() {
       upstreamUrl = new URL("https://photon.komoot.io/reverse");
       upstreamUrl.searchParams.set("lon", String(lon));
       upstreamUrl.searchParams.set("lat", String(lat));
+
+      nominatimUrl = new URL("https://nominatim.openstreetmap.org/reverse");
+      nominatimUrl.searchParams.set("lon", String(lon));
+      nominatimUrl.searchParams.set("lat", String(lat));
+      nominatimUrl.searchParams.set("format", "jsonv2");
+      nominatimUrl.searchParams.set("addressdetails", "1");
+    }
+
+    const requestHeaders = {
+      Accept: "application/json",
+      "User-Agent": "Plume/1.3 (Methane monitoring explorer)",
+    };
+
+    if (Date.now() >= photonDownUntil) {
+      try {
+        const upstream = await fetch(upstreamUrl, {
+          headers: requestHeaders,
+          signal: AbortSignal.timeout(2_000),
+        });
+        if (upstream.ok) {
+          const data = await upstream.json();
+          saveCache(data);
+          res.setHeader("Cache-Control", "public, max-age=300");
+          return res.status(200).json(data);
+        }
+      } catch {
+        photonDownUntil = Date.now() + 5 * 60 * 1000;
+      }
+    }
+
+    if (!query && lon !== null && lat !== null) {
+      try {
+        const bdcUrl = new URL(
+          "https://api.bigdatacloud.net/data/reverse-geocode-client",
+        );
+        bdcUrl.searchParams.set("latitude", String(lat));
+        bdcUrl.searchParams.set("longitude", String(lon));
+        bdcUrl.searchParams.set("localityLanguage", "en");
+        const bdcRes = await fetch(bdcUrl, {
+          headers: requestHeaders,
+          signal: AbortSignal.timeout(3_500),
+        });
+        if (bdcRes.ok) {
+          const bdc = (await bdcRes.json()) as {
+            city?: string;
+            locality?: string;
+            principalSubdivision?: string;
+            countryName?: string;
+            localityInfo?: {
+              administrative?: Array<{ name?: string; order?: number }>;
+              informative?: Array<{ name?: string; description?: string }>;
+            };
+          };
+          const adminCounty = bdc.localityInfo?.administrative?.find(
+            (a) => a.order === 6 || a.order === 5,
+          )?.name;
+          const marineOrRegion =
+            bdc.localityInfo?.informative?.[0]?.name || undefined;
+          const city = bdc.city || bdc.locality || adminCounty || marineOrRegion;
+          const state = bdc.principalSubdivision || undefined;
+          const country = bdc.countryName || undefined;
+          if (city || state || country) {
+            const payload = {
+              features: [
+                {
+                  geometry: { coordinates: [lon, lat] },
+                  properties: {
+                    name: city || state || country,
+                    city,
+                    county: adminCounty,
+                    state,
+                    country,
+                  },
+                },
+              ],
+            };
+            saveCache(payload);
+            res.setHeader("Cache-Control", "public, max-age=300");
+            return res.status(200).json(payload);
+          }
+        }
+      } catch {
+        // Fall through to Nominatim
+      }
     }
 
     try {
-      const upstream = await fetch(upstreamUrl, {
-        headers: {
-          Accept: "application/json",
-          "User-Agent": "Plume/1.0 (Methane workflow prototype)",
-        },
-        signal: AbortSignal.timeout(10_000),
+      const fallback = await fetch(nominatimUrl, {
+        headers: requestHeaders,
+        signal: AbortSignal.timeout(6_000),
       });
-      if (!upstream.ok) {
+      if (!fallback.ok) {
         return res.status(502).json({
-          error: `Geocoding provider returned HTTP ${upstream.status}`,
+          error: `Geocoding provider returned HTTP ${fallback.status}`,
         });
       }
-      const data = await upstream.json();
+      const raw = (await fallback.json()) as
+        | Array<{
+            osm_id?: number;
+            lon?: string;
+            lat?: string;
+            name?: string;
+            display_name?: string;
+            boundingbox?: [string, string, string, string];
+            address?: {
+              city?: string;
+              town?: string;
+              village?: string;
+              state?: string;
+              country?: string;
+            };
+          }>
+        | {
+            osm_id?: number;
+            lon?: string;
+            lat?: string;
+            name?: string;
+            display_name?: string;
+            boundingbox?: [string, string, string, string];
+            address?: {
+              city?: string;
+              town?: string;
+              village?: string;
+              state?: string;
+              country?: string;
+            };
+          };
+      const items = Array.isArray(raw) ? raw : raw ? [raw] : [];
+      const features = items
+        .map((item) => {
+          const itemLon = Number(item.lon);
+          const itemLat = Number(item.lat);
+          if (!Number.isFinite(itemLon) || !Number.isFinite(itemLat)) return null;
+          const bb = item.boundingbox;
+          const extent =
+            bb && bb.length === 4
+              ? [Number(bb[2]), Number(bb[1]), Number(bb[3]), Number(bb[0])]
+              : undefined;
+          return {
+            geometry: { coordinates: [itemLon, itemLat] },
+            properties: {
+              osm_id: item.osm_id,
+              name:
+                item.name ||
+                item.address?.city ||
+                item.address?.town ||
+                item.address?.village ||
+                item.display_name?.split(",")[0] ||
+                query,
+              state: item.address?.state,
+              country: item.address?.country,
+              extent:
+                extent && extent.every(Number.isFinite) ? extent : undefined,
+            },
+          };
+        })
+        .filter(Boolean);
       res.setHeader("Cache-Control", "public, max-age=300");
-      return res.status(200).json(data);
+      return res.status(200).json({ features });
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Geocoding request failed";

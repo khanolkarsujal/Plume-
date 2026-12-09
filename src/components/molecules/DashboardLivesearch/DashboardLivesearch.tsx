@@ -19,6 +19,7 @@ const DashboardLivesearch = () => {
     const { setLeftPanel } = usePanelActions();
     const [searchInput, setSearchInput] = useState<string>('');
     const setLivesearchTerm = useFilterStore(state => state.setLivesearchTerm);
+    const setFilterView = useFilterStore(state => state.setView);
     const onCloseSourceDetail = useCloseSourceDetailsHandler();
     const [{ location }, setParams] = usePortalQueryParams();
     const { locationData } = useLocation(location ?? undefined);
@@ -44,20 +45,30 @@ const DashboardLivesearch = () => {
     });
     const watchField = watch('livesearch');
 
-    const onSubmit = (event: FormEvent<HTMLFormElement>) => event.preventDefault();
     const onChange = handleSubmit(async ({ livesearch }) => {
         onCloseSourceDetail();
+        setFilterView('main');
         setLeftPanel('filters');
         setSearchInput(livesearch);
         setLivesearchTerm(livesearch);
     });
 
+    const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        void onChange();
+    };
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const debouncedOnChange = useCallback(debounce(onChange, 30), []);
 
     useEffect(() => {
-        (errors.livesearch || selectedLocation?.name) && setSearchInput('');
-    }, [errors.livesearch, selectedLocation?.name]);
+        if (errors.livesearch || selectedLocation?.name) {
+            setSearchInput('');
+            if (!watchField) {
+                setLivesearchTerm('');
+            }
+        }
+    }, [errors.livesearch, selectedLocation?.name, watchField, setLivesearchTerm]);
 
     const handleClear = () => {
         reset({ livesearch: '' });
