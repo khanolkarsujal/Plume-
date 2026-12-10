@@ -93,7 +93,11 @@ export async function generateAiGuidance(
   });
 
   if (!response.ok) {
-    throw new Error(`Gemini API returned status ${response.status}`);
+    const errPayload = (await response.json().catch(() => ({}))) as {
+      error?: { message?: string };
+    };
+    const detail = errPayload.error?.message ? `: ${errPayload.error.message}` : '';
+    throw new Error(`Gemini API returned status ${response.status}${detail}`);
   }
 
   const data = (await response.json()) as {
@@ -107,9 +111,23 @@ export async function generateAiGuidance(
     throw new Error('Gemini API returned an empty response.');
   }
 
-  const parsedJson = JSON.parse(rawText) as Record<string, unknown>;
+  const cleanedText = rawText
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/, '');
+  const parsedJson = JSON.parse(cleanedText) as Record<string, unknown>;
+  const toStringList = (val: unknown): string[] =>
+    Array.isArray(val) ? val.filter((item): item is string => typeof item === 'string') : [];
+
   return AiGuidanceResponseSchema.parse({
-    ...parsedJson,
+    plainLanguageSummary:
+      typeof parsedJson.plainLanguageSummary === 'string' && parsedJson.plainLanguageSummary.trim()
+        ? parsedJson.plainLanguageSummary
+        : 'No summary returned by Gemini.',
+    evidenceUsed: toStringList(parsedJson.evidenceUsed),
+    missingInformation: toStringList(parsedJson.missingInformation),
+    safetyCautions: toStringList(parsedJson.safetyCautions),
+    referencedSources: toStringList(parsedJson.referencedSources),
     guidanceOnlyNotice:
       'Generated guidance only — not a lifecycle verdict, leak confirmation, or safety procedure.',
     generatedAtUtc: new Date().toISOString(),

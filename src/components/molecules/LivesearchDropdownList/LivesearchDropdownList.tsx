@@ -16,8 +16,10 @@ export const LivesearchDropdownList = ({ searchInput, callback }: LivesearchDrop
     // determine search phrase type and pass value to the correct handler
     const { type: inputType, value: phrase } = searchPhraseFilter(searchInput);
 
-    // location name search via mapbox api
-    const { locationData } = useLocation(inputType === 'location' ? phrase : '');
+    // location name search via geocoding api
+    const { locationData, isLoading: isLocationLoading, isError: isLocationError } = useLocation(
+        inputType === 'location' ? phrase : ''
+    );
 
     const renderedVariant = (inputType: 'plume' | 'source' | 'coordinates' | 'location') => {
         switch (inputType) {
@@ -52,9 +54,18 @@ export const LivesearchDropdownList = ({ searchInput, callback }: LivesearchDrop
                         />
                     ));
             case 'location':
-                return locationData?.map(({ name, center, bbox, id }) => (
+                if (isLocationLoading) return <EmptyResults message='Searching locations...' />;
+                if (!locationData || locationData.length === 0) {
+                    return (
+                        <EmptyResults
+                            message={isLocationError ? 'Location search unavailable' : 'No Matching Locations'}
+                        />
+                    );
+                }
+
+                return locationData.map(({ name, center, bbox, id }) => (
                     <LivesearchDropdownItem
-                        key={name}
+                        key={id || name}
                         location={{ name, center, bbox, id }}
                         callback={callback}
                         type={inputType}

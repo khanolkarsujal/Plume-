@@ -17,27 +17,35 @@ export const useLocationData = (
       : `/api/geocoding?lon=${coordinates[0]}&lat=${coordinates[1]}`
     : null;
 
-  const { data, error, isLoading } = useSWR(url, async (reqUrl: string) => {
-    const res = await externalHttpGet(reqUrl);
-    if (hasMapbox) return res;
-    const props = res?.features?.[0]?.properties ?? {};
-    const cityName = props.city || props.county || props.name || "N/A";
-    const regionName = props.state || "N/A";
-    const countryName = props.country || "N/A";
-    const districtName = props.county || "N/A";
-    return {
-      features: [
-        {
-          text_en: cityName,
-          context: [
-            { id: "district.1", text_en: districtName },
-            { id: "region.1", text_en: regionName },
-            { id: "country.1", text_en: countryName },
-          ],
-        },
-      ],
-    };
-  });
+  const { data, error, isLoading } = useSWR(
+    url,
+    async (reqUrl: string) => {
+      const res = await externalHttpGet(reqUrl);
+      if (hasMapbox) return res;
+      const props = res?.features?.[0]?.properties ?? {};
+      const cityName =
+        props.city || props.locality || props.county || props.name || "N/A";
+      const regionName = props.state || "N/A";
+      const countryName = props.country || "N/A";
+      const districtName = props.county || "N/A";
+      return {
+        features: [
+          {
+            text_en: cityName,
+            context: [
+              { id: "district.1", text_en: districtName },
+              { id: "region.1", text_en: regionName },
+              { id: "country.1", text_en: countryName },
+            ],
+          },
+        ],
+      };
+    },
+    {
+      revalidateOnFocus: false,
+      shouldRetryOnError: false,
+    },
+  );
 
   return {
     locationData: data,
@@ -94,9 +102,18 @@ export const getLocationDetails = (
 export const getLocationDisplay = (
   locationData: SourceDetailsTypes.LocationData | null,
   isLoading: boolean,
+  coordinates?: [longitude: number, latitude: number] | null,
 ) => {
   if (isLoading) return "Loading...";
-  if (!locationData || !locationData.features.length) return "N/A";
+
+  const formatCoordsFallback = () =>
+    coordinates
+      ? `${coordinates[1].toFixed(3)}°, ${coordinates[0].toFixed(3)}°`
+      : "Location unavailable";
+
+  if (!locationData || !locationData.features.length) {
+    return formatCoordsFallback();
+  }
 
   const [feature] = locationData.features;
   const { text_en: cityName } = feature;
@@ -105,8 +122,12 @@ export const getLocationDisplay = (
   const [, countryName, regionName] = getNamesFromContext(contextItems);
   const shortCountryName = countryName === "United States" ? "US" : countryName;
 
-  if (regionName === "N/A") return `${cityName}, ${shortCountryName}`;
-  return `${cityName}, ${regionName}, ${shortCountryName}`;
+  const parts = [cityName, regionName, shortCountryName].filter(
+    (part, index, arr) =>
+      Boolean(part && part !== "N/A") && arr.indexOf(part) === index,
+  );
+
+  return parts.length > 0 ? parts.join(", ") : formatCoordsFallback();
 };
 
 // Why are we doing all of this data munging?

@@ -53,7 +53,7 @@ const SourcesListItem = ({ sorting, isReversed, source }: SourcesListItemProps) 
 
     const { locationData, isLoading: isLocationDataLoading } = useLocationData(coordinates);
 
-    const locationName = getLocationDisplay(locationData, isLocationDataLoading);
+    const locationName = getLocationDisplay(locationData, isLocationDataLoading, coordinates);
     const [longitude, latitude] = coordinates;
 
     const onClick = async () => {
